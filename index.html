@@ -18,7 +18,7 @@
 
   <style>
     /* =====================================================================
-       1. TOKENS MEMOFLOW V1.22 (GLASSMORPHISM MONOCHROME + GLOWS)
+       1. TOKENS MEMOFLOW V1.23 (GLASSMORPHISM MONOCHROME + GLOWS)
     ====================================================================== */
     :root {
       --glow-h: 337;
@@ -270,9 +270,9 @@
       position: relative;
       z-index: 50;
       width: 100%;
-      max-width: 1180px;
+      max-width: 100%;
       margin: 0 auto;
-      padding: 14px 16px 6px;
+      padding: 14px clamp(20px, 4vw, 56px) 6px;
       background: transparent;
       border: none;
       display: grid;
@@ -287,7 +287,7 @@
 
     @media (min-width: 720px) {
       .top-nav-bar {
-        padding: 24px 32px 10px;
+        padding: 24px clamp(20px, 4vw, 56px) 10px;
         grid-template-columns: 1fr auto 1fr;
         grid-template-areas: "brand center settings";
         row-gap: 0;
@@ -561,10 +561,10 @@
     .main-workspace {
       flex: 1;
       min-width: 0;
-      max-width: 1060px;
       width: 100%;
+      max-width: 100%;
       margin: 0 auto;
-      padding: 12px 16px 40px;
+      padding: 12px clamp(20px, 4vw, 56px) 40px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -572,7 +572,7 @@
 
     @media (min-width: 840px) {
       .main-workspace {
-        padding: 14px 32px 48px;
+        padding: 14px clamp(20px, 4vw, 56px) 48px;
         gap: 16px;
       }
     }
@@ -583,15 +583,16 @@
     }
 
     body.focus-fullscreen .main-workspace {
+      width: 100%;
       max-width: 100%;
       min-height: 100vh;
-      padding: 20px;
+      padding: 20px clamp(20px, 4vw, 56px);
       justify-content: center;
     }
 
     body.focus-fullscreen #view-revise {
       flex: 1;
-      max-width: 1120px;
+      max-width: 100%;
       width: 100%;
       margin: 0 auto;
     }
@@ -1273,6 +1274,12 @@
       }
     }
 
+    @media (min-width: 1280px) {
+      .courses-grid-layout {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
     .courses-list-layout {
       display: flex;
       flex-direction: column;
@@ -1822,7 +1829,7 @@
           </div>
 
           <div style="padding-top: 12px; border-top: 1px solid var(--glass-border-subtle); display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 600; color: var(--text-secondary);">
-            <span>Memoflow v1.22</span>
+            <span>Memoflow v1.23</span>
             <span>made by lunafish</span>
           </div>
         </div>
@@ -1887,8 +1894,8 @@
 
   <!-- SCRIPT -->
   <script>
-    const STORAGE_KEY = 'memoflow_v1_22_state';
-    const LEGACY_KEYS = ['memoflow_v1_21_state', 'memoflow_v1_2_state', 'memoflow_v1_112_state', 'memoflow_v1_1_state', 'memoflow_v1_state'];
+    const STORAGE_KEY = 'memoflow_v1_23_state';
+    const LEGACY_KEYS = ['memoflow_v1_22_state', 'memoflow_v1_21_state', 'memoflow_v1_2_state', 'memoflow_v1_112_state', 'memoflow_v1_1_state', 'memoflow_v1_state'];
     const M3_SEED_KEY = 'm3-seed';
     const M3_THEME_KEY = 'm3-theme';
 
@@ -2060,7 +2067,7 @@
     });
 
     let appState = {
-      version: '1.22',
+      version: '1.23',
       userName: '',
       theme: 'dark',
       m3Seed: '#B23B69',
@@ -2128,8 +2135,8 @@
 
     function loadState() {
       try {
-        const v121Raw = localStorage.getItem(STORAGE_KEY);
-        let raw = v121Raw;
+        const currentRaw = localStorage.getItem(STORAGE_KEY);
+        let raw = currentRaw;
         let migratedFromLegacy = false;
 
         if (!raw) {
@@ -2149,7 +2156,7 @@
             appState = {
               ...appState,
               ...parsed,
-              version: '1.22',
+              version: '1.23',
               theme: (parsed.theme === 'dark' || parsed.theme === 'light') ? parsed.theme : 'dark'
             };
           }
@@ -3028,11 +3035,11 @@
       const raw = (appState.userName || '').trim();
       const slug = raw ? raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_-]+/g, '_') : 'memoflow';
       const dateStr = new Date().toISOString().slice(0, 10);
-      const filename = `${slug}_v1_22_${dateStr}.json`;
+      const filename = `${slug}_v1_23_${dateStr}.json`;
 
       const payload = {
-        app: 'Memoflow v1.22',
-        version: '1.22',
+        app: 'Memoflow v1.23',
+        version: '1.23',
         exportedAt: new Date().toISOString(),
         userName: appState.userName,
         m3Seed: appState.m3Seed,
