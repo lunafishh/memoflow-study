@@ -1,0 +1,3530 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memoflow</title>
+  <meta name="description" content="Application minimaliste de mémorisation active en 4 étapes avec synthèse vocale, gestion de lots et cours personnalisés." />
+  <meta property="og:title" content="Memoflow" />
+  <meta property="og:description" content="Application minimaliste de mémorisation active en 4 étapes avec synthèse vocale, gestion de lots et cours personnalisés." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%230E0E11'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+
+  <!-- Polices Plus Jakarta Sans & DM Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       1. TOKENS MEMOFLOW V1.22 (GLASSMORPHISM MONOCHROME + GLOWS)
+    ====================================================================== */
+    :root {
+      --glow-h: 337;
+      --glow-h2: 17;
+      --glow-h3: 297;
+
+      /* Mode Sombre par défaut (#0E0E11 + Blanc Pur #FFFFFF) */
+      --bg-canvas: #0E0E11;
+      --text-primary: #F5F5F7;
+      --text-secondary: rgba(245, 245, 247, 0.72);
+      --text-muted: rgba(245, 245, 247, 0.48);
+
+      --glass-bg: rgba(22, 22, 28, 0.62);
+      --glass-bg-strong: rgba(24, 24, 31, 0.84);
+      --glass-well: rgba(255, 255, 255, 0.045);
+      --glass-well-hover: rgba(255, 255, 255, 0.09);
+      --glass-input: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-border-subtle: rgba(255, 255, 255, 0.11);
+      --glass-shadow: 0 18px 44px -16px rgba(0, 0, 0, 0.68);
+
+      /* Boutons & Pilules Primaires Blanc / Encre */
+      --primary-bg: #FFFFFF;
+      --primary-fg: #111111;
+      --pill-active-bg: #FFFFFF;
+      --pill-active-fg: #111111;
+      --pill-active-border: rgba(255, 255, 255, 0.9);
+      --pill-active-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+
+      /* Onglets Top Bar Style Fortnite */
+      --topnav-active-bg: #FFFFFF;
+      --topnav-active-fg: #111111;
+      --topnav-active-badge-bg: rgba(17, 17, 17, 0.10);
+      --topnav-inactive-fg: rgba(245, 245, 247, 0.64);
+      --topnav-inactive-badge-bg: rgba(255, 255, 255, 0.08);
+
+      --tonal-bg: rgba(255, 255, 255, 0.10);
+      --tonal-fg: #FFFFFF;
+      --tonal-border: rgba(255, 255, 255, 0.16);
+
+      --cloze-bg: rgba(255, 255, 255, 0.11);
+      --cloze-border: rgba(255, 255, 255, 0.78);
+      --cloze-fg: #FFFFFF;
+
+      --track-bg: rgba(255, 255, 255, 0.14);
+      --switch-track: rgba(255, 255, 255, 0.18);
+      --switch-thumb: rgba(255, 255, 255, 0.85);
+      --modal-backdrop: rgba(8, 8, 12, 0.68);
+      --snackbar-bg: #FFFFFF;
+      --snackbar-fg: #111111;
+
+      /* Sémantique accessible */
+      --success-bg: rgba(52, 211, 153, 0.16);
+      --success-fg: #6EE7B7;
+      --success-border: rgba(110, 231, 183, 0.32);
+      --success-solid: #34D399;
+      --on-success-solid: #052E16;
+
+      --error-bg: rgba(248, 113, 113, 0.18);
+      --error-fg: #FCA5A5;
+      --error-border: rgba(252, 165, 165, 0.32);
+
+      --warn-bg: rgba(251, 191, 36, 0.16);
+      --warn-fg: #FDE68A;
+      --warn-solid: #FBBF24;
+      --on-warn-solid: #291800;
+
+      /* Rayons & Typographie */
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-xl: 28px;
+      --radius-full: 9999px;
+
+      --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+
+      /* Glows statiques */
+      --glow-1: radial-gradient(circle at center, hsla(var(--glow-h), 78%, 54%, 0.28) 0%, hsla(var(--glow-h), 78%, 54%, 0.09) 42%, transparent 72%);
+      --glow-2: radial-gradient(circle at center, hsla(var(--glow-h2), 75%, 52%, 0.20) 0%, hsla(var(--glow-h2), 75%, 52%, 0.06) 45%, transparent 72%);
+      --glow-3: radial-gradient(ellipse at center, hsla(var(--glow-h3), 72%, 56%, 0.15) 0%, transparent 68%);
+    }
+
+    [data-theme="light"] {
+      --bg-canvas: #F7F7F9;
+      --text-primary: #111111;
+      --text-secondary: #52525B;
+      --text-muted: #71717A;
+
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-bg-strong: rgba(255, 255, 255, 0.90);
+      --glass-well: rgba(255, 255, 255, 0.65);
+      --glass-well-hover: rgba(255, 255, 255, 0.94);
+      --glass-input: rgba(255, 255, 255, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.80);
+      --glass-border-subtle: rgba(17, 17, 17, 0.09);
+      --glass-shadow: 0 14px 36px -14px rgba(17, 17, 17, 0.10), 0 0 0 1px rgba(17, 17, 17, 0.04);
+
+      /* Boutons & Pilules Primaires Mode Clair */
+      --primary-bg: #111111;
+      --primary-fg: #FFFFFF;
+      --pill-active-bg: #FFFFFF;
+      --pill-active-fg: #111111;
+      --pill-active-border: rgba(17, 17, 17, 0.15);
+      --pill-active-shadow: 0 2px 10px rgba(17, 17, 17, 0.09);
+
+      /* Onglets Top Bar Mode Clair (Contraste inversé) */
+      --topnav-active-bg: #111111;
+      --topnav-active-fg: #FFFFFF;
+      --topnav-active-badge-bg: rgba(255, 255, 255, 0.18);
+      --topnav-inactive-fg: rgba(17, 17, 17, 0.56);
+      --topnav-inactive-badge-bg: rgba(17, 17, 17, 0.07);
+
+      --tonal-bg: rgba(17, 17, 17, 0.06);
+      --tonal-fg: #111111;
+      --tonal-border: rgba(17, 17, 17, 0.10);
+
+      --cloze-bg: rgba(17, 17, 17, 0.05);
+      --cloze-border: #111111;
+      --cloze-fg: #111111;
+
+      --track-bg: rgba(17, 17, 17, 0.10);
+      --switch-track: rgba(17, 17, 17, 0.14);
+      --switch-thumb: #FFFFFF;
+      --modal-backdrop: rgba(17, 17, 17, 0.32);
+      --snackbar-bg: #111111;
+      --snackbar-fg: #FFFFFF;
+
+      --success-bg: rgba(22, 163, 74, 0.12);
+      --success-fg: #15803D;
+      --success-border: rgba(22, 163, 74, 0.24);
+      --success-solid: #16A34A;
+      --on-success-solid: #FFFFFF;
+
+      --error-bg: rgba(220, 38, 38, 0.11);
+      --error-fg: #B91C1C;
+      --error-border: rgba(220, 38, 38, 0.22);
+
+      --warn-bg: rgba(217, 119, 6, 0.12);
+      --warn-fg: #B45309;
+      --warn-solid: #D97706;
+      --on-warn-solid: #FFFFFF;
+
+      --glow-1: radial-gradient(circle at center, hsla(var(--glow-h), 82%, 70%, 0.36) 0%, hsla(var(--glow-h), 82%, 70%, 0.11) 44%, transparent 74%);
+      --glow-2: radial-gradient(circle at center, hsla(var(--glow-h2), 78%, 72%, 0.28) 0%, hsla(var(--glow-h2), 78%, 72%, 0.08) 46%, transparent 74%);
+      --glow-3: radial-gradient(ellipse at center, hsla(var(--glow-h3), 74%, 74%, 0.22) 0%, transparent 70%);
+    }
+
+    /* =====================================================================
+       2. BASE & RESET
+    ====================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      max-width: 100vw;
+      overflow-x: clip;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: var(--font-display);
+      margin: 0;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--text-primary);
+      outline-offset: 2px;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       3. GLOWS STATIQUES GPU-FRIENDLY (ZÉRO ANIMATION CONTINUE)
+    ====================================================================== */
+    .ambient-glow-top {
+      position: fixed;
+      top: -220px;
+      left: -120px;
+      width: min(860px, 95vw);
+      height: 680px;
+      background: var(--glow-1);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient-glow-bottom {
+      position: fixed;
+      bottom: -240px;
+      right: -120px;
+      width: min(820px, 95vw);
+      height: 660px;
+      background: var(--glow-2);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient-glow-center {
+      position: fixed;
+      top: -120px;
+      right: 12%;
+      width: min(680px, 80vw);
+      height: 460px;
+      background: var(--glow-3);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      max-width: 100vw;
+      overflow-x: clip;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =====================================================================
+       4. BARRE DE NAVIGATION SUPÉRIEURE "STYLE FORTNITE" (SANS FOND)
+    ====================================================================== */
+    .top-nav-bar {
+      position: relative;
+      z-index: 50;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 16px 6px;
+      background: transparent;
+      border: none;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "brand settings"
+        "center center";
+      align-items: center;
+      row-gap: 10px;
+      column-gap: 10px;
+    }
+
+    @media (min-width: 720px) {
+      .top-nav-bar {
+        padding: 24px 32px 10px;
+        grid-template-columns: 1fr auto 1fr;
+        grid-template-areas: "brand center settings";
+        row-gap: 0;
+        column-gap: 16px;
+      }
+    }
+
+    .top-nav-brand-zone {
+      grid-area: brand;
+      justify-self: start;
+      min-width: 0;
+    }
+
+    .top-nav-center-zone {
+      position: relative;
+      grid-area: center;
+      justify-self: center;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      max-width: 100%;
+    }
+
+    @media (min-width: 640px) {
+      .top-nav-center-zone {
+        gap: 8px;
+      }
+    }
+
+    .top-nav-settings-zone {
+      grid-area: settings;
+      justify-self: end;
+      flex-shrink: 0;
+    }
+
+    .brand-trigger {
+      display: inline-flex;
+      align-items: center;
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: opacity 180ms ease;
+    }
+
+    .brand-trigger:hover {
+      opacity: 0.78;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.32rem;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    @media (min-width: 640px) {
+      .brand-name {
+        font-size: 1.42rem;
+      }
+    }
+
+    /* Onglets style Fortnite : aucun fond au repos, pilule contrastée active */
+    .fn-tab-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      border: none;
+      background: transparent;
+      color: var(--topnav-inactive-fg);
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease, color 180ms ease;
+    }
+
+    @media (min-width: 640px) {
+      .fn-tab-btn {
+        gap: 8px;
+        padding: 9px 18px;
+        font-size: 0.9rem;
+      }
+    }
+
+    .fn-tab-btn:hover:not(.active) {
+      color: var(--text-primary);
+    }
+
+    .fn-tab-btn:active {
+      transform: scale(0.97);
+    }
+
+    .fn-tab-btn.active {
+      background-color: var(--topnav-active-bg);
+      color: var(--topnav-active-fg);
+      box-shadow: var(--pill-active-shadow);
+    }
+
+    .fn-settings-btn {
+      padding: 8px 10px;
+      min-width: 40px;
+    }
+
+    .fn-settings-label {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .fn-settings-btn {
+        padding: 9px 18px;
+      }
+      .fn-settings-label {
+        display: inline;
+      }
+    }
+
+    .fn-tab-counter {
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 800;
+      background-color: var(--topnav-inactive-badge-bg);
+      color: inherit;
+    }
+
+    .fn-tab-btn.active .fn-tab-counter {
+      background-color: var(--topnav-active-badge-bg);
+    }
+
+    /* Menu Hover sur Réviser avec pont invisible et confinement écran */
+    .revise-dropdown-wrap {
+      position: static;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    @media (min-width: 640px) {
+      .revise-dropdown-wrap {
+        position: relative;
+      }
+    }
+
+    .revise-hover-bridge {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      padding-top: 10px;
+      max-width: calc(100vw - 32px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @media (hover: hover) {
+      .revise-dropdown-wrap:not(.menu-dismissed):hover .revise-hover-bridge,
+      .revise-dropdown-wrap:not(.menu-dismissed):focus-within .revise-hover-bridge {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+
+    .revise-dropdown-wrap.menu-open .revise-hover-bridge {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .revise-hover-panel {
+      width: min(320px, calc(100vw - 32px));
+      max-width: calc(100vw - 32px);
+      max-height: min(60vh, 420px);
+      overflow-y: auto;
+      background-color: var(--glass-bg-strong);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-shadow);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hover-menu-label {
+      padding: 6px 10px 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .hover-menu-divider {
+      height: 1px;
+      background-color: var(--glass-border-subtle);
+      margin: 4px 6px;
+    }
+
+    .hover-course-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease;
+    }
+
+    .hover-course-item:hover {
+      background-color: var(--glass-well-hover);
+      color: var(--text-primary);
+    }
+
+    .hover-course-item.active {
+      background-color: var(--pill-active-bg);
+      color: var(--pill-active-fg);
+      border-color: var(--pill-active-border);
+      box-shadow: var(--pill-active-shadow);
+      font-weight: 700;
+    }
+
+    .hover-course-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .hover-course-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hover-course-meta {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.75;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       5. WORKSPACE & PLEIN ÉCRAN
+    ====================================================================== */
+    .main-workspace {
+      flex: 1;
+      min-width: 0;
+      max-width: 1060px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 840px) {
+      .main-workspace {
+        padding: 14px 32px 48px;
+        gap: 16px;
+      }
+    }
+
+    body.focus-fullscreen .top-nav-bar,
+    body.focus-fullscreen #batch-tracker-bar {
+      display: none !important;
+    }
+
+    body.focus-fullscreen .main-workspace {
+      max-width: 100%;
+      min-height: 100vh;
+      padding: 20px;
+      justify-content: center;
+    }
+
+    body.focus-fullscreen #view-revise {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    body.focus-fullscreen .hero-learning-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.focus-fullscreen .hero-card-body {
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    /* =====================================================================
+       6. BOUTONS, CONTRÔLES & FORMULAIRES MONOCHROME
+    ====================================================================== */
+    .mf-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: var(--radius-full);
+      background-color: var(--tonal-bg);
+      border: 1px solid var(--tonal-border);
+      color: var(--text-primary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .mf-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
+    }
+
+    .mf-btn:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    .mf-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .mf-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .mf-btn-filled {
+      background-color: var(--primary-bg);
+      color: var(--primary-fg);
+    }
+
+    .mf-btn-tonal {
+      background-color: var(--tonal-bg);
+      color: var(--tonal-fg);
+      border-color: var(--tonal-border);
+    }
+
+    .mf-btn-outlined {
+      background-color: var(--glass-well);
+      color: var(--text-primary);
+      border-color: var(--glass-border-subtle);
+    }
+
+    .mf-btn-text {
+      background-color: transparent;
+      color: var(--text-secondary);
+      padding: 9px 16px;
+    }
+
+    .mf-btn-text:hover:not(:disabled) {
+      color: var(--text-primary);
+      background-color: var(--glass-well);
+    }
+
+    .mf-btn-danger-tonal {
+      background-color: var(--error-bg);
+      color: var(--error-fg);
+      border-color: var(--error-border);
+    }
+
+    .mf-btn-sm {
+      padding: 7px 14px;
+      font-size: 0.78rem;
+    }
+
+    .mf-icon-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border-subtle);
+      background-color: var(--glass-well);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
+    }
+
+    .mf-icon-btn:hover:not(:disabled) {
+      background-color: var(--glass-well-hover);
+      color: var(--text-primary);
+    }
+
+    .mf-icon-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .mf-icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .mf-field {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--glass-input);
+      border: 1px solid var(--glass-border-subtle);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .mf-field::placeholder {
+      color: var(--text-muted);
+    }
+
+    .mf-field:focus {
+      border-color: var(--text-primary);
+    }
+
+    .mf-field option,
+    .mf-select-compact option {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+
+    .mf-select-compact {
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      background-color: var(--glass-input);
+      border: 1px solid var(--glass-border-subtle);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .mf-switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 30px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .mf-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .mf-switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-full);
+      background-color: var(--switch-track);
+      border: 1px solid var(--glass-border-subtle);
+    }
+
+    .mf-switch-thumb {
+      position: absolute;
+      top: 50%;
+      left: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-full);
+      background-color: var(--switch-thumb);
+      transform: translateY(-50%);
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .mf-switch input:checked + .mf-switch-track {
+      background-color: var(--primary-bg);
+      border-color: var(--primary-bg);
+    }
+
+    .mf-switch input:checked + .mf-switch-track .mf-switch-thumb {
+      transform: translate(20px, -50%);
+      background-color: var(--primary-fg);
+    }
+
+    .mf-theme-pill {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 20px;
+      background-color: var(--glass-well);
+      border: 1px solid var(--glass-border-subtle);
+    }
+
+    @media (min-width: 480px) {
+      .mf-theme-pill {
+        border-radius: var(--radius-full);
+      }
+    }
+
+    .seed-swatches {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seed-swatch-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-full);
+      border: 2px solid transparent;
+      padding: 0;
+      cursor: pointer;
+      position: relative;
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .seed-swatch-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .seed-swatch-btn.active {
+      box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--text-primary);
+    }
+
+    .custom-color-label {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-full);
+      background: conic-gradient(from 0deg, #ff595e, #ffca3a, #8ac926, #1982c4, #b23b69, #ff595e);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .custom-color-label input[type="color"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+
+    .theme-mode-btn {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--tonal-border);
+      background-color: var(--pill-active-bg);
+      color: var(--pill-active-fg);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .theme-mode-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* =====================================================================
+       7. CARTES GLASSMORPHISM, FILIGRANE & DOCK MINIMALISTE
+    ====================================================================== */
+    .glass-card {
+      background-color: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      box-shadow: var(--glass-shadow);
+    }
+
+    .glass-blur-primary {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .hero-learning-card {
+      position: relative;
+      background-color: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--glass-shadow);
+      overflow: hidden;
+      min-height: 490px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero-card-header {
+      padding: 16px 16px 14px;
+      border-bottom: 1px solid var(--glass-border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (min-width: 640px) {
+      .hero-card-header {
+        padding: 20px 24px 16px;
+      }
+    }
+
+    .hero-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .course-tag-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .course-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--radius-full);
+      flex-shrink: 0;
+    }
+
+    .course-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Contrôle segmenté vitré des 4 étapes */
+    .segmented-stepper-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mf-stepper-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      padding: 5px;
+      border-radius: 22px;
+      background-color: var(--glass-well);
+      border: 1px solid var(--glass-border-subtle);
+    }
+
+    @media (min-width: 600px) {
+      .mf-stepper-grid {
+        grid-template-columns: repeat(4, 1fr);
+        border-radius: var(--radius-full);
+      }
+    }
+
+    .mf-step-chip {
+      padding: 8px 10px;
+      border-radius: 17px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
+    }
+
+    @media (min-width: 600px) {
+      .mf-step-chip {
+        padding: 8px 12px;
+        border-radius: var(--radius-full);
+      }
+    }
+
+    .mf-step-chip:hover:not(.active):not(.done) {
+      background-color: var(--glass-well-hover);
+      color: var(--text-primary);
+    }
+
+    .mf-step-chip.active {
+      background-color: var(--pill-active-bg);
+      color: var(--pill-active-fg);
+      border-color: var(--pill-active-border);
+      box-shadow: var(--pill-active-shadow);
+    }
+
+    .mf-step-chip.done {
+      background-color: var(--success-bg);
+      color: var(--success-fg);
+      border-color: var(--success-border);
+    }
+
+    .stage-micro-tip {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding-left: 6px;
+      line-height: 1.4;
+    }
+
+    .hero-card-body {
+      position: relative;
+      padding: 20px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+      z-index: 1;
+    }
+
+    @media (min-width: 640px) {
+      .hero-card-body {
+        padding: 26px 28px 24px;
+        gap: 20px;
+      }
+    }
+
+    /* Filigrane typographique géant et discret (01 à 04) */
+    .stage-watermark {
+      position: absolute;
+      top: 10px;
+      right: 22px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(5.5rem, 15vw, 9.5rem);
+      line-height: 0.88;
+      letter-spacing: -0.05em;
+      color: var(--text-primary);
+      opacity: 0.06;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
+
+    .hero-body-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .notion-heading {
+      font-family: var(--font-display);
+      font-size: clamp(1.42rem, 2.8vw, 1.96rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.24;
+      color: var(--text-primary);
+      text-wrap: balance;
+    }
+
+    .mf-inner-well {
+      background-color: var(--glass-well);
+      border: 1px solid var(--glass-border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 18px;
+    }
+
+    @media (min-width: 640px) {
+      .mf-inner-well {
+        padding: 22px 24px;
+      }
+    }
+
+    .cloze-blank-input {
+      display: inline-block;
+      background-color: var(--cloze-bg);
+      border: none;
+      border-bottom: 2px solid var(--cloze-border);
+      border-radius: 8px 8px 3px 3px;
+      padding: 3px 9px;
+      margin: 3px 3px;
+      font-weight: 700;
+      color: var(--cloze-fg);
+      outline: none;
+    }
+
+    /* Dock minimaliste en bas de la carte */
+    .card-bottom-dock {
+      position: relative;
+      z-index: 2;
+      padding: 12px 16px;
+      border-top: 1px solid var(--glass-border-subtle);
+      background-color: var(--glass-well);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 12px;
+    }
+
+    @media (min-width: 640px) {
+      .card-bottom-dock {
+        padding: 12px 24px;
+      }
+    }
+
+    .dock-pills-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .dock-num-pill {
+      min-width: 34px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--glass-border-subtle);
+      background-color: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
+    }
+
+    .dock-num-pill:hover:not(.current) {
+      background-color: var(--glass-well-hover);
+      color: var(--text-primary);
+    }
+
+    .dock-num-pill.current {
+      background-color: var(--pill-active-bg);
+      color: var(--pill-active-fg);
+      border-color: var(--pill-active-border);
+      box-shadow: var(--pill-active-shadow);
+    }
+
+    .dock-num-pill.completed:not(.current) {
+      background-color: var(--success-bg);
+      color: var(--success-fg);
+      border-color: var(--success-border);
+    }
+
+    .dock-right-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .dock-counter {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+    }
+
+    .batch-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .batch-notion-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: var(--radius-full);
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid var(--glass-border-subtle);
+      background-color: var(--glass-well);
+      color: var(--text-secondary);
+      cursor: pointer;
+      max-width: 220px;
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
+    }
+
+    .batch-notion-chip.current {
+      background-color: var(--pill-active-bg);
+      color: var(--pill-active-fg);
+      border-color: var(--pill-active-border);
+      box-shadow: var(--pill-active-shadow);
+    }
+
+    .batch-notion-chip.completed {
+      background-color: var(--success-bg);
+      color: var(--success-fg);
+      border-color: var(--success-border);
+    }
+
+    .tok-matched {
+      background-color: var(--success-bg);
+      color: var(--success-fg);
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 7px;
+    }
+
+    .tok-missed {
+      background-color: var(--error-bg);
+      color: var(--error-fg);
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      padding: 2px 7px;
+      border-radius: 7px;
+    }
+
+    /* =====================================================================
+       8. COURS, PARAMÈTRES PLEINE PAGE & GRILLES
+    ====================================================================== */
+    .courses-grid-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .courses-grid-layout {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 960px) {
+      .courses-grid-layout {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .courses-list-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .course-card-item {
+      background-color: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--glass-shadow);
+      padding: 20px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
+    }
+
+    .course-card-item:hover {
+      background-color: var(--glass-bg-strong);
+      transform: translateY(-1px);
+    }
+
+    .course-card-item.selected {
+      border-color: var(--text-primary);
+      background-color: var(--glass-bg-strong);
+    }
+
+    .mf-wavy-progress {
+      width: 100%;
+      height: 14px;
+      display: block;
+      overflow: visible;
+    }
+
+    .settings-grid-2col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    @media (min-width: 800px) {
+      .settings-grid-2col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .manage-list-row {
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--glass-well);
+      border: 1px solid var(--glass-border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 600px) {
+      .manage-list-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .mf-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: var(--modal-backdrop);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .mf-modal-dialog {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background-color: var(--glass-bg-strong);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-primary);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: var(--radius-xl);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @keyframes soundWave {
+      0%, 100% { transform: scaleY(0.4); }
+      50% { transform: scaleY(1); }
+    }
+
+    .tts-wave {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .tts-wave span {
+      display: inline-block;
+      width: 2.5px;
+      height: 11px;
+      background-color: currentColor;
+      border-radius: 9999px;
+      animation: soundWave 0.75s ease-in-out infinite;
+    }
+
+    .tts-wave span:nth-child(2) { animation-delay: 0.15s; }
+    .tts-wave span:nth-child(3) { animation-delay: 0.3s; }
+
+    .mf-toast-stack {
+      position: fixed;
+      bottom: 24px;
+      right: 20px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .mf-snackbar {
+      pointer-events: auto;
+      padding: 11px 18px;
+      border-radius: var(--radius-full);
+      background-color: var(--snackbar-bg);
+      color: var(--snackbar-fg);
+      box-shadow: var(--pill-active-shadow);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Halos lumineux statiques GPU-friendly -->
+  <div class="ambient-glow-top" aria-hidden="true"></div>
+  <div class="ambient-glow-bottom" aria-hidden="true"></div>
+  <div class="ambient-glow-center" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- BARRE DE NAVIGATION SUPÉRIEURE "STYLE FORTNITE" (SANS FOND) -->
+    <header aria-label="Navigation principale" class="top-nav-bar">
+      <!-- Zone 1 : Titre Memoflow seul -->
+      <div class="top-nav-brand-zone">
+        <button type="button" onclick="switchTab('revise')" class="brand-trigger">
+          <span class="brand-name">Memoflow</span>
+        </button>
+      </div>
+
+      <!-- Zone 2 : Onglets centraux + Hover Menu sur Réviser -->
+      <nav class="top-nav-center-zone" aria-label="Vues principales">
+        <div id="revise-dropdown-wrap" class="revise-dropdown-wrap">
+          <button type="button" id="nav-btn-revise" onclick="handleReviseTabClick(event)" aria-haspopup="true" aria-expanded="false" class="fn-tab-btn active">
+            <span>Réviser</span>
+            <span id="nav-mastered-pill" class="fn-tab-counter tabular-nums">0/0</span>
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" style="opacity: 0.75;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- Pont invisible + Menu déroulant vitré -->
+          <div class="revise-hover-bridge" role="menu" aria-label="Choisir un cours à réviser">
+            <div id="revise-hover-panel" class="revise-hover-panel"></div>
+          </div>
+        </div>
+
+        <button type="button" id="nav-btn-courses" onclick="switchTab('courses')" class="fn-tab-btn">
+          <span>Mes Cours</span>
+          <span id="nav-courses-count" class="fn-tab-counter tabular-nums">0</span>
+        </button>
+      </nav>
+
+      <!-- Zone 3 : Bouton Paramètres à droite -->
+      <div class="top-nav-settings-zone">
+        <button type="button" id="nav-btn-settings" onclick="switchTab('settings')" aria-label="Paramètres" title="Paramètres" class="fn-tab-btn fn-settings-btn">
+          <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="fn-settings-label">Paramètres</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ESPACE PRINCIPAL -->
+    <main class="main-workspace">
+
+      <!-- VUE 1 : RÉVISER -->
+      <section id="view-revise" style="display: flex; flex-direction: column; gap: 14px;">
+        <div id="batch-tracker-bar" class="glass-card glass-blur-primary" style="padding: 12px 18px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <span id="batch-index-label" style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-primary);">Lot 1 / 1</span>
+              <span style="color: var(--text-muted);">•</span>
+              <span id="batch-card-counter" class="tabular-nums" style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary);">1 / 3</span>
+              <span style="color: var(--text-muted);">•</span>
+              <span id="batch-active-filter-label" style="font-size: 0.78rem; font-weight: 600; color: var(--text-secondary);">Tous les cours</span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <button type="button" id="btn-prev-batch" onclick="changeBatchIndex(-1)" title="Lot précédent" aria-label="Lot précédent" class="mf-icon-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+              </button>
+              <button type="button" id="btn-next-batch" onclick="changeBatchIndex(1)" title="Lot suivant" aria-label="Lot suivant" class="mf-icon-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="batch-cards-pills" class="batch-pills-row"></div>
+        </div>
+
+        <div id="revise-empty-state" class="glass-card hidden" style="text-align: center; padding: 48px 24px;">
+          <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 14px;">Aucune notion dans cette sélection</h3>
+          <button type="button" onclick="switchTab('settings')" class="mf-btn mf-btn-filled">Ajouter des notions dans Paramètres</button>
+        </div>
+
+        <div id="batch-complete-card" class="hero-learning-card hidden" style="text-align: center; padding: 44px 24px; justify-content: center; align-items: center;">
+          <div style="width: 52px; height: 52px; border-radius: 18px; background-color: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-fg); display: flex; align-items: center; justify-content: center; margin: 0 auto 14px;">
+            <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h2 id="batch-complete-title" style="font-size: 1.35rem; font-weight: 800; margin-bottom: 18px;">Lot 1 terminé</h2>
+          <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+            <button type="button" onclick="repeatCurrentBatch()" class="mf-btn mf-btn-outlined">Revoir ce lot</button>
+            <button type="button" id="btn-advance-next-batch" onclick="advanceToNextBatch()" class="mf-btn mf-btn-filled">Lot suivant →</button>
+          </div>
+        </div>
+
+        <!-- CARTE D'APPRENTISSAGE HÉRO GLASSMORPHISM -->
+        <article id="flashcard-container" class="hero-learning-card">
+          <div class="hero-card-header">
+            <div class="hero-header-top">
+              <div class="course-tag-row">
+                <span id="card-course-dot" class="course-dot" style="background-color: var(--text-primary);"></span>
+                <span id="card-course-name" class="course-label">Cours</span>
+                <span id="card-focus-badge" class="mf-badge-pill hidden">Ciblée</span>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <button type="button" id="btn-tts-speak" onclick="speakCurrentCard()" title="Écouter la définition" class="mf-btn mf-btn-tonal mf-btn-sm">
+                  <svg id="tts-icon-static" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                  </svg>
+                  <span id="tts-wave-anim" class="tts-wave hidden"><span></span><span></span><span></span></span>
+                  <span id="tts-btn-label">Écouter</span>
+                </button>
+
+                <span id="tts-locked-badge" class="hidden" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius-full); background-color: var(--glass-well); border: 1px solid var(--glass-border-subtle); color: var(--text-secondary); font-size: 0.75rem; font-weight: 700;">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                  </svg>
+                  <span>Sans écoute</span>
+                </span>
+
+                <button type="button" id="btn-toggle-fullscreen" onclick="toggleFocusFullscreen()" title="Mode plein écran" aria-label="Mode plein écran" class="mf-icon-btn">
+                  <svg id="icon-fs-enter" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-5v4m0-4h-4m4 4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                  </svg>
+                  <svg id="icon-fs-exit" class="hidden" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4H4m5 5L3 3m12 6h5V4m-5 5l6-6M9 15v5H4m5-5l-6 6m12-6h5v5m-5-5l6 6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="segmented-stepper-wrap">
+              <div class="mf-stepper-grid" role="tablist" aria-label="Étapes de mémorisation">
+                <button type="button" id="step-pill-1" onclick="jumpToStage(1)" class="mf-step-chip active">1. Écoute</button>
+                <button type="button" id="step-pill-2" onclick="jumpToStage(2)" class="mf-step-chip">2. Trous + Audio</button>
+                <button type="button" id="step-pill-3" onclick="jumpToStage(3)" class="mf-step-chip">3. Sans écoute</button>
+                <button type="button" id="step-pill-4" onclick="jumpToStage(4)" class="mf-step-chip">4. Expert</button>
+              </div>
+              <p id="stage-micro-tip" class="stage-micro-tip">Lisez et écoutez attentivement la définition pour ancrer les mots-clés.</p>
+            </div>
+          </div>
+
+          <div class="hero-card-body">
+            <!-- Filigrane typographique géant et discret synchronisé (01 à 04) -->
+            <div id="stage-watermark" class="stage-watermark" aria-hidden="true">01</div>
+
+            <div class="hero-body-content">
+              <div>
+                <h1 id="card-notion-title" class="notion-heading">Chargement...</h1>
+              </div>
+
+              <!-- ÉTAPE 1 -->
+              <div id="stage-1-view" style="display: flex; flex-direction: column; gap: 18px; flex: 1; justify-content: space-between;">
+                <div class="mf-inner-well" style="display: flex; flex-direction: column; gap: 12px;">
+                  <p id="stage-1-definition" style="font-size: 1.1rem; font-weight: 500; line-height: 1.65;">—</p>
+                  <p id="stage-1-example" class="hidden" style="font-size: 0.85rem; color: var(--text-secondary); padding-top: 10px; border-top: 1px solid var(--glass-border-subtle);"></p>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px;">
+                  <button type="button" id="btn-stage-1-next" onclick="advanceFromStage1()" class="mf-btn mf-btn-filled">
+                    <span>Texte à trous</span>
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- ÉTAPES 2 & 3 -->
+              <div id="stage-cloze-view" class="hidden" style="display: flex; flex-direction: column; gap: 18px; flex: 1; justify-content: space-between;">
+                <div class="mf-inner-well" style="display: flex; flex-direction: column; gap: 14px;">
+                  <div style="display: flex; align-items: center; justify-content: flex-end;">
+                    <button type="button" onclick="toggleClozeInitials()" id="btn-cloze-initials" class="mf-btn mf-btn-tonal mf-btn-sm">Initiales</button>
+                  </div>
+                  <div id="cloze-sentence-container" style="font-size: 1.1rem; line-height: 2.08; font-weight: 500;"></div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+                  <button type="button" onclick="submitClozeExercise(true)" class="mf-btn mf-btn-text">Révéler</button>
+                  <button type="button" onclick="submitClozeExercise(false)" class="mf-btn mf-btn-filled">
+                    <span>Vérifier</span>
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- ÉTAPE 4 -->
+              <div id="stage-expert-view" class="hidden" style="display: flex; flex-direction: column; gap: 16px; flex: 1; justify-content: space-between;">
+                <textarea id="expert-answer-input" rows="5" placeholder="Restituez l’essentiel de la définition..." class="mf-field" style="resize: none; line-height: 1.65; font-size: 1.02rem;"></textarea>
+
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+                  <button type="button" onclick="submitExpertExercise(true)" class="mf-btn mf-btn-text">Révéler</button>
+                  <button type="button" onclick="submitExpertExercise(false)" class="mf-btn mf-btn-filled">
+                    <span>Valider</span>
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- RÉSULTAT -->
+              <div id="stage-result-view" class="hidden" style="display: flex; flex-direction: column; gap: 16px; flex: 1; justify-content: space-between;">
+                <div style="display: flex; flex-direction: column; gap: 14px;">
+                  <div id="result-banner" style="border-radius: var(--radius-lg); padding: 14px 18px; display: flex; align-items: center; gap: 14px;">
+                    <span id="result-score-pill" class="tabular-nums" style="padding: 6px 14px; border-radius: var(--radius-full); font-weight: 800; font-size: 0.9rem;">100%</span>
+                    <h3 id="result-title" style="font-size: 0.98rem; font-weight: 800;">Validé</h3>
+                  </div>
+
+                  <div class="mf-inner-well" style="display: flex; flex-direction: column; gap: 12px;">
+                    <div style="display: flex; align-items: center; justify-content: flex-end; font-size: 0.74rem; font-weight: 700;">
+                      <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="color: var(--success-fg);">● Retenu</span>
+                        <span style="color: var(--error-fg);">● Manquant</span>
+                      </div>
+                    </div>
+                    <div id="result-annotated-text" style="font-size: 1.04rem; line-height: 1.78; font-weight: 500;"></div>
+                    <p id="result-user-echo" style="font-size: 0.8rem; color: var(--text-secondary); font-style: italic; padding-top: 10px; border-top: 1px solid var(--glass-border-subtle);"></p>
+                  </div>
+                </div>
+
+                <div id="result-actions-bar" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DOCK MINIMALISTE EN BAS DE LA CARTE -->
+          <div id="card-bottom-dock" class="card-bottom-dock" aria-label="Navigation dans le lot">
+            <button type="button" id="dock-prev-card" onclick="navigateBatchCard(-1)" title="Notion précédente" aria-label="Notion précédente" class="mf-icon-btn" style="width: 32px; height: 32px; border-radius: 9999px;">←</button>
+
+            <div id="dock-numbered-pills" class="dock-pills-group"></div>
+
+            <div class="dock-right-cluster">
+              <span id="dock-card-counter" class="dock-counter tabular-nums">01 / 03</span>
+              <button type="button" id="dock-next-card" onclick="navigateBatchCard(1)" title="Notion suivante" aria-label="Notion suivante" class="mf-icon-btn" style="width: 32px; height: 32px; border-radius: 9999px;">→</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- VUE 2 : MES COURS (ÉPURÉE + DÉFINITIONS AU CLIC) -->
+      <section id="view-courses" class="hidden" style="display: flex; flex-direction: column; gap: 16px;">
+        <div class="glass-card glass-blur-primary" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <h2 style="font-size: 1.18rem; font-weight: 800;">Mes Cours</h2>
+            <span id="courses-summary-sub" class="mf-badge-pill tabular-nums">0 cours</span>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="display: inline-flex; padding: 3px; border-radius: var(--radius-full); background-color: var(--glass-well); border: 1px solid var(--glass-border-subtle);">
+              <button type="button" id="layout-btn-grid" onclick="setCourseLayout('grid')" title="Grille" aria-label="Affichage en grille" class="mf-btn mf-btn-sm" style="padding: 6px 12px;">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+              </button>
+              <button type="button" id="layout-btn-list" onclick="setCourseLayout('list')" title="Liste" aria-label="Affichage en liste" class="mf-btn mf-btn-sm" style="padding: 6px 12px;">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+              </button>
+            </div>
+
+            <button type="button" onclick="openCourseModal()" class="mf-btn mf-btn-filled mf-btn-sm">
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+              <span>Nouveau cours</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="courses-grid" class="courses-grid-layout"></div>
+
+        <!-- Section Définitions masquée par défaut, affichée au clic sur un cours -->
+        <div id="courses-definitions-section" class="glass-card glass-blur-primary hidden" style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <h3 style="font-size: 1.02rem; font-weight: 800;">Définitions</h3>
+              <span id="manage-cards-subtitle" style="font-size: 0.78rem; color: var(--text-secondary); font-weight: 600;"></span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <input type="text" id="manage-cards-search" oninput="renderManageCardsList()" placeholder="Filtrer..." class="mf-field" style="width: min(210px, 100%); padding: 8px 14px;" />
+              <button type="button" onclick="closeCourseDefinitions()" class="mf-btn mf-btn-tonal mf-btn-sm">Fermer</button>
+            </div>
+          </div>
+          <div id="manage-cards-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+      </section>
+
+      <!-- VUE 3 : PARAMÈTRES PLEINE PAGE (FULL-PAGE VIEW) -->
+      <section id="view-settings" class="hidden" style="display: flex; flex-direction: column; gap: 16px;">
+        <div class="glass-card glass-blur-primary" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+          <h2 style="font-size: 1.24rem; font-weight: 800;">Paramètres</h2>
+          <button type="button" onclick="switchTab('revise')" class="mf-btn mf-btn-tonal mf-btn-sm">← Retour aux révisions</button>
+        </div>
+
+        <div class="settings-grid-2col">
+          <!-- 1. Apparence -->
+          <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 16px;">
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <h3 style="font-size: 1rem; font-weight: 800;">Apparence</h3>
+              <div class="mf-theme-pill" role="group" aria-label="Thème et couleur des halos">
+                <div class="seed-swatches" id="m3-seed-swatches">
+                  <button type="button" class="seed-swatch-btn" data-seed="#B23B69" style="background-color: #B23B69;" title="Rose" aria-label="Rose"></button>
+                  <button type="button" class="seed-swatch-btn" data-seed="#2E6B3E" style="background-color: #2E6B3E;" title="Vert" aria-label="Vert"></button>
+                  <button type="button" class="seed-swatch-btn" data-seed="#664998" style="background-color: #664998;" title="Lavande" aria-label="Lavande"></button>
+                  <button type="button" class="seed-swatch-btn" data-seed="#3B5BA9" style="background-color: #3B5BA9;" title="Pervenche" aria-label="Pervenche"></button>
+                  <button type="button" class="seed-swatch-btn" data-seed="#006876" style="background-color: #006876;" title="Lagune" aria-label="Lagune"></button>
+                </div>
+
+                <label class="custom-color-label" title="Couleur libre">
+                  <input type="color" id="m3-custom-color-input" value="#B23B69" aria-label="Couleur libre" />
+                </label>
+
+                <button type="button" id="m3-dark-mode-toggle" onclick="toggleDarkMode()" class="theme-mode-btn" aria-label="Basculer clair / sombre">
+                  <svg id="icon-moon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+                  </svg>
+                  <svg id="icon-sun" class="hidden" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="4" />
+                    <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                  </svg>
+                  <span id="theme-mode-label">Clair</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Préférences de Révision -->
+          <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 14px;">
+            <h3 style="font-size: 1rem; font-weight: 800;">Préférences de Révision</h3>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+              <label for="settings-default-batch" style="font-size: 0.85rem; font-weight: 700;">Taille des lots</label>
+              <select id="settings-default-batch" onchange="onBatchSizeChange(this.value)" class="mf-select-compact">
+                <option value="1">1 notion</option>
+                <option value="2">2 notions</option>
+                <option value="3">3 notions</option>
+                <option value="5">5 notions</option>
+                <option value="10">10 notions</option>
+                <option value="9999">Tout le cours</option>
+              </select>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+              <span style="font-size: 0.85rem; font-weight: 700;">Lecture audio auto (Étape 1)</span>
+              <label class="mf-switch">
+                <input type="checkbox" id="toggle-auto-tts" onchange="toggleAutoTts(this.checked)" />
+                <span class="mf-switch-track"><span class="mf-switch-thumb"></span></span>
+              </label>
+            </div>
+
+            <div>
+              <label for="settings-user-name" style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 6px;">Prénom (pour les exports JSON)</label>
+              <input type="text" id="settings-user-name" oninput="onUserNameChange(this.value)" placeholder="Ex : Alex" class="mf-field" />
+            </div>
+          </div>
+
+          <!-- 3a. Ajouter une notion -->
+          <div class="glass-card" style="display: flex; flex-direction: column; gap: 12px;">
+            <h3 style="font-size: 1rem; font-weight: 800;">Ajouter une notion</h3>
+            <form onsubmit="handleAddSingleCard(event)" style="display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: space-between;">
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <select id="add-card-course" required aria-label="Cours" class="mf-field"></select>
+                <input type="text" id="add-card-notion" required placeholder="Notion" class="mf-field" />
+                <textarea id="add-card-definition" rows="2" required placeholder="Définition" class="mf-field" style="resize: none;"></textarea>
+                <input type="text" id="add-card-example" placeholder="Exemple (optionnel)" class="mf-field" />
+              </div>
+              <button type="submit" class="mf-btn mf-btn-filled" style="width: 100%; margin-top: 4px;">Ajouter</button>
+            </form>
+          </div>
+
+          <!-- 3b. Import en masse -->
+          <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                <h3 style="font-size: 1rem; font-weight: 800;">Import en masse</h3>
+                <span class="mf-badge-pill">Notion : Définition</span>
+              </div>
+              <select id="bulk-import-course" aria-label="Cours cible" class="mf-field"></select>
+              <textarea id="bulk-import-textarea" rows="6" placeholder="Notion 1 : Définition 1&#10;Notion 2 : Définition 2 | Exemple" class="mf-field" style="resize: none;"></textarea>
+            </div>
+            <button type="button" onclick="handleBulkImport()" class="mf-btn mf-btn-tonal" style="width: 100%;">Importer</button>
+          </div>
+        </div>
+
+        <!-- 4. Sauvegarde & Données -->
+        <div class="glass-card" style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+            <h3 style="font-size: 1rem; font-weight: 800;">Sauvegarde & Données</h3>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+              <button type="button" onclick="exportDataJson()" class="mf-btn mf-btn-filled mf-btn-sm">Exporter .json</button>
+              <label class="mf-btn mf-btn-tonal mf-btn-sm" style="cursor: pointer;">
+                Importer .json
+                <input type="file" accept=".json,application/json" onchange="importDataJson(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="openResetProgressModal()" class="mf-btn mf-btn-danger-tonal mf-btn-sm">
+                Réinitialiser la progression
+              </button>
+            </div>
+          </div>
+
+          <div style="padding-top: 12px; border-top: 1px solid var(--glass-border-subtle); display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 600; color: var(--text-secondary);">
+            <span>Memoflow v1.22</span>
+            <span>made by lunafish</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALE COURS -->
+  <div id="modal-course" class="mf-modal-backdrop hidden" onclick="if (event.target === this) closeModal('modal-course')">
+    <div class="mf-modal-dialog" role="dialog" aria-modal="true">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <h3 id="modal-course-title" style="font-size: 1.08rem; font-weight: 800;">Nouveau cours</h3>
+        <button type="button" onclick="closeModal('modal-course')" class="mf-icon-btn" aria-label="Fermer">✕</button>
+      </div>
+      <form onsubmit="saveCourseForm(event)" style="display: flex; flex-direction: column; gap: 12px;">
+        <input type="hidden" id="edit-course-id" />
+        <input type="text" id="course-input-title" required placeholder="Titre du cours" class="mf-field" />
+        <input type="text" id="course-input-subtitle" placeholder="Sous-titre (optionnel)" class="mf-field" />
+        <div id="course-color-picker" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px;">
+          <button type="button" onclick="closeModal('modal-course')" class="mf-btn mf-btn-text">Annuler</button>
+          <button type="submit" class="mf-btn mf-btn-filled">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE ÉDITION NOTION -->
+  <div id="modal-edit-card" class="mf-modal-backdrop hidden" onclick="if (event.target === this) closeModal('modal-edit-card')">
+    <div class="mf-modal-dialog" role="dialog" aria-modal="true">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <h3 style="font-size: 1.08rem; font-weight: 800;">Modifier la notion</h3>
+        <button type="button" onclick="closeModal('modal-edit-card')" class="mf-icon-btn" aria-label="Fermer">✕</button>
+      </div>
+      <form onsubmit="saveEditCardForm(event)" style="display: flex; flex-direction: column; gap: 12px;">
+        <input type="hidden" id="edit-card-id" />
+        <select id="edit-card-course" required class="mf-field"></select>
+        <input type="text" id="edit-card-notion" required placeholder="Notion" class="mf-field" />
+        <textarea id="edit-card-definition" rows="3" required placeholder="Définition" class="mf-field" style="resize: none;"></textarea>
+        <input type="text" id="edit-card-example" placeholder="Exemple (optionnel)" class="mf-field" />
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px;">
+          <button type="button" onclick="closeModal('modal-edit-card')" class="mf-btn mf-btn-text">Annuler</button>
+          <button type="submit" class="mf-btn mf-btn-filled">Sauvegarder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE CONFIRMATION -->
+  <div id="modal-confirm" class="mf-modal-backdrop hidden" onclick="if (event.target === this) closeModal('modal-confirm')">
+    <div class="mf-modal-dialog" style="max-width: 380px;" role="dialog" aria-modal="true">
+      <h3 id="confirm-modal-title" style="font-size: 1.08rem; font-weight: 800;">Confirmation</h3>
+      <p id="confirm-modal-message" style="font-size: 0.85rem; color: var(--text-secondary);">Confirmer cette action ?</p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px;">
+        <button type="button" onclick="closeModal('modal-confirm')" class="mf-btn mf-btn-text">Annuler</button>
+        <button type="button" id="confirm-modal-action-btn" class="mf-btn mf-btn-danger-tonal">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="mf-toast-stack"></div>
+
+  <!-- SCRIPT -->
+  <script>
+    const STORAGE_KEY = 'memoflow_v1_22_state';
+    const LEGACY_KEYS = ['memoflow_v1_21_state', 'memoflow_v1_2_state', 'memoflow_v1_112_state', 'memoflow_v1_1_state', 'memoflow_v1_state'];
+    const M3_SEED_KEY = 'm3-seed';
+    const M3_THEME_KEY = 'm3-theme';
+
+    const COURSE_COLORS = [
+      { id: 'pinkyred', hex: '#B23B69' },
+      { id: 'lavender', hex: '#664998' },
+      { id: 'periwinkle', hex: '#3B5BA9' },
+      { id: 'sage', hex: '#2E6B3E' },
+      { id: 'lagoon', hex: '#006876' },
+      { id: 'amber', hex: '#8F4E00' }
+    ];
+
+    const STAGE_META = {
+      1: {
+        label: 'Étape 1 — Première écoute',
+        pill: '1. Écoute',
+        tip: 'Lisez et écoutez attentivement la définition pour ancrer les mots-clés.'
+      },
+      2: {
+        label: 'Étape 2 — Texte à trous (avec écoute)',
+        pill: '2. Trous + Audio',
+        tip: 'Complétez les mots-clés manquants — vous pouvez réécouter l’audio à tout moment.'
+      },
+      3: {
+        label: 'Étape 3 — Texte à trous (sans écoute)',
+        pill: '3. Sans écoute',
+        tip: 'Complétez de mémoire sans support audio — la sélection des trous varie.'
+      },
+      4: {
+        label: 'Étape 4 — Mode Expert',
+        pill: '4. Expert',
+        tip: 'Restituez l’essentiel de la définition avec vos propres mots.'
+      }
+    };
+
+    function hexToHue(hex) {
+      let clean = (hex || '#B23B69').replace('#', '').trim();
+      if (clean.length === 3) {
+        clean = clean.split('').map(c => c + c).join('');
+      }
+      const r = parseInt(clean.substring(0, 2), 16) / 255;
+      const g = parseInt(clean.substring(2, 4), 16) / 255;
+      const b = parseInt(clean.substring(4, 6), 16) / 255;
+
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const delta = max - min;
+
+      if (delta === 0) return 337;
+      let h = 0;
+      if (max === r) {
+        h = ((g - b) / delta) % 6;
+      } else if (max === g) {
+        h = (b - r) / delta + 2;
+      } else {
+        h = (r - g) / delta + 4;
+      }
+      h = Math.round(h * 60);
+      return h < 0 ? h + 360 : h;
+    }
+
+    function applyGlowAndTheme(seedHex, isDark) {
+      const hue = hexToHue(seedHex);
+      const hue2 = (hue + 40) % 360;
+      const hue3 = (hue + 320) % 360;
+      const root = document.documentElement;
+
+      root.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      root.style.setProperty('--glow-h', String(hue));
+      root.style.setProperty('--glow-h2', String(hue2));
+      root.style.setProperty('--glow-h3', String(hue3));
+
+      try {
+        localStorage.setItem(M3_SEED_KEY, seedHex);
+        localStorage.setItem(M3_THEME_KEY, isDark ? 'dark' : 'light');
+      } catch (e) {}
+
+      const normalizedSeed = seedHex.toUpperCase();
+      document.querySelectorAll('.seed-swatch-btn').forEach(btn => {
+        const btnHex = (btn.getAttribute('data-seed') || '').toUpperCase();
+        btn.classList.toggle('active', btnHex === normalizedSeed);
+      });
+
+      const colorPicker = document.getElementById('m3-custom-color-input');
+      if (colorPicker) colorPicker.value = seedHex;
+
+      const moonIcon = document.getElementById('icon-moon');
+      const sunIcon = document.getElementById('icon-sun');
+      const modeLabel = document.getElementById('theme-mode-label');
+      if (moonIcon && sunIcon) {
+        moonIcon.classList.toggle('hidden', isDark);
+        sunIcon.classList.toggle('hidden', !isDark);
+      }
+      if (modeLabel) {
+        modeLabel.textContent = isDark ? 'Clair' : 'Sombre';
+      }
+    }
+
+    function selectSeedColor(hex) {
+      appState.m3Seed = hex;
+      const isDark = appState.theme === 'dark';
+      applyGlowAndTheme(hex, isDark);
+      saveState();
+    }
+
+    function toggleDarkMode() {
+      const nextIsDark = appState.theme !== 'dark';
+      appState.theme = nextIsDark ? 'dark' : 'light';
+      applyGlowAndTheme(appState.m3Seed || '#B23B69', nextIsDark);
+      saveState();
+    }
+
+    function buildWavyPath(pct) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      const endX = (clamped / 100) * 194;
+      if (endX <= 2) return '';
+      const midY = 7;
+      const amp = 3.2;
+      const halfWave = 9;
+      let d = `M 2 ${midY}`;
+      let x = 2;
+      let dir = -1;
+      while (x + halfWave <= endX) {
+        const cx = x + halfWave / 2;
+        const cy = midY + dir * amp;
+        const nx = x + halfWave;
+        d += ` Q ${cx.toFixed(1)} ${cy.toFixed(1)}, ${nx.toFixed(1)} ${midY}`;
+        x = nx;
+        dir *= -1;
+      }
+      if (x < endX) {
+        const rem = endX - x;
+        const cx = x + rem / 2;
+        const cy = midY + dir * amp * (rem / halfWave);
+        d += ` Q ${cx.toFixed(1)} ${cy.toFixed(1)}, ${endX.toFixed(1)} ${midY}`;
+      }
+      return d;
+    }
+
+    function toggleFocusFullscreen() {
+      const isFs = document.body.classList.toggle('focus-fullscreen');
+      const enterIcon = document.getElementById('icon-fs-enter');
+      const exitIcon = document.getElementById('icon-fs-exit');
+      if (enterIcon && exitIcon) {
+        enterIcon.classList.toggle('hidden', isFs);
+        exitIcon.classList.toggle('hidden', !isFs);
+      }
+      if (isFs && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (!isFs && document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const wrap = document.getElementById('revise-dropdown-wrap');
+      if (wrap && wrap.classList.contains('menu-open')) {
+        wrap.classList.remove('menu-open');
+      }
+      const openModals = Array.from(document.querySelectorAll('.mf-modal-backdrop:not(.hidden)'));
+      if (openModals.length > 0) {
+        openModals.forEach(m => m.classList.add('hidden'));
+        return;
+      }
+      if (document.body.classList.contains('focus-fullscreen')) {
+        toggleFocusFullscreen();
+      }
+    });
+
+    let appState = {
+      version: '1.22',
+      userName: '',
+      theme: 'dark',
+      m3Seed: '#B23B69',
+      courseLayout: 'grid',
+      autoTts: false,
+      batchSize: 3,
+      selectedCourseFilter: 'all',
+      selectedManageCourseId: 'all',
+      courses: [
+        { id: 'c-droit', title: 'Droit Civil', subtitle: 'Obligations & Contrats', color: '#B23B69' },
+        { id: 'c-bio', title: 'Biologie Cellulaire', subtitle: 'Métabolisme', color: '#2E6B3E' },
+        { id: 'c-eco', title: 'Économie', subtitle: 'Concepts clés', color: '#3B5BA9' }
+      ],
+      cards: [
+        {
+          id: 'card-1', courseId: 'c-droit', notion: 'Contrat synallagmatique',
+          definition: 'Contrat qui fait naître des obligations réciproques et interdépendantes à la charge de chacune des parties.',
+          example: 'Ex : La vente oblige le vendeur à livrer et l’acheteur à payer.',
+          mastered: false
+        },
+        {
+          id: 'card-2', courseId: 'c-droit', notion: 'Force majeure',
+          definition: 'Événement échappant au contrôle du débiteur, imprévisible lors de la conclusion du contrat et irrésistible dans son exécution.',
+          example: 'Ex : Tempête exceptionnelle bloquant tout transport.',
+          mastered: false
+        },
+        {
+          id: 'card-3', courseId: 'c-bio', notion: 'Homéostasie',
+          definition: 'Capacité d’un organisme vivant à maintenir l’équilibre dynamique de son milieu intérieur malgré les variations de l’environnement extérieur.',
+          example: 'Ex : Régulation de la température corporelle à 37°C.',
+          mastered: false
+        },
+        {
+          id: 'card-4', courseId: 'c-bio', notion: 'Respiration cellulaire aérobie',
+          definition: 'Ensemble des réactions métaboliques permettant aux cellules de produire de l’énergie chimique sous forme d’ATP en consommant du dioxygène.',
+          example: 'Se déroule dans les mitochondries.',
+          mastered: false
+        },
+        {
+          id: 'card-5', courseId: 'c-eco', notion: 'Coût d’opportunité',
+          definition: 'Valeur de la meilleure alternative à laquelle un agent économique renonce lorsqu’il effectue un choix parmi plusieurs options.',
+          example: 'Ex : Étudier plutôt que percevoir un salaire immédiat.',
+          mastered: false
+        }
+      ]
+    };
+
+    let currentActiveTab = 'revise';
+    let isCourseDefinitionsOpen = false;
+
+    let batchSession = {
+      batchIndex: 0,
+      singleFocusCardId: null,
+      progressMap: {},
+      activeCardId: null,
+      tokens: [],
+      clozeShowInitials: false
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const v121Raw = localStorage.getItem(STORAGE_KEY);
+        let raw = v121Raw;
+        let migratedFromLegacy = false;
+
+        if (!raw) {
+          for (const key of LEGACY_KEYS) {
+            const legacy = localStorage.getItem(key);
+            if (legacy) {
+              raw = legacy;
+              migratedFromLegacy = true;
+              break;
+            }
+          }
+        }
+
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.courses) && Array.isArray(parsed.cards)) {
+            appState = {
+              ...appState,
+              ...parsed,
+              version: '1.22',
+              theme: (parsed.theme === 'dark' || parsed.theme === 'light') ? parsed.theme : 'dark'
+            };
+          }
+        }
+
+        const savedSeed = localStorage.getItem(M3_SEED_KEY);
+        const savedTheme = localStorage.getItem(M3_THEME_KEY);
+        if (savedSeed) appState.m3Seed = savedSeed;
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          appState.theme = savedTheme;
+        }
+
+        if (migratedFromLegacy) {
+          saveState();
+        }
+      } catch (e) {}
+    }
+
+    let preferredFrenchVoice = null;
+    let isSpeakingNow = false;
+
+    function initSpeechVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const loadVoices = () => {
+        const voices = window.speechSynthesis.getVoices();
+        preferredFrenchVoice = voices.find(v => v.lang.startsWith('fr') && (v.name.includes('Thomas') || v.name.includes('Google') || v.name.includes('Natural')))
+          || voices.find(v => v.lang.startsWith('fr'))
+          || null;
+      };
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'fr-FR';
+      if (preferredFrenchVoice) utterance.voice = preferredFrenchVoice;
+      utterance.rate = 0.97;
+
+      const staticIcon = document.getElementById('tts-icon-static');
+      const waveAnim = document.getElementById('tts-wave-anim');
+      const label = document.getElementById('tts-btn-label');
+
+      utterance.onstart = () => {
+        isSpeakingNow = true;
+        if (staticIcon) staticIcon.classList.add('hidden');
+        if (waveAnim) waveAnim.classList.remove('hidden');
+        if (label) label.textContent = 'Arrêter';
+      };
+
+      const resetTtsUI = () => {
+        isSpeakingNow = false;
+        if (staticIcon) staticIcon.classList.remove('hidden');
+        if (waveAnim) waveAnim.classList.add('hidden');
+        if (label) label.textContent = 'Écouter';
+      };
+
+      utterance.onend = resetTtsUI;
+      utterance.onerror = resetTtsUI;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeech() {
+      isSpeakingNow = false;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const staticIcon = document.getElementById('tts-icon-static');
+      const waveAnim = document.getElementById('tts-wave-anim');
+      const label = document.getElementById('tts-btn-label');
+      if (staticIcon) staticIcon.classList.remove('hidden');
+      if (waveAnim) waveAnim.classList.add('hidden');
+      if (label) label.textContent = 'Écouter';
+    }
+
+    function speakCurrentCard() {
+      const card = getCurrentActiveCard();
+      if (!card) return;
+      const state = getCardBatchState(card.id);
+      if (state.stage >= 3) return;
+      if (isSpeakingNow) {
+        stopSpeech();
+        return;
+      }
+      speakText(`${card.notion}. ${card.definition}`);
+    }
+
+    function getFilteredCards() {
+      if (batchSession.singleFocusCardId) {
+        const single = appState.cards.find(c => c.id === batchSession.singleFocusCardId);
+        return single ? [single] : [];
+      }
+      return appState.selectedCourseFilter === 'all'
+        ? appState.cards
+        : appState.cards.filter(c => c.courseId === appState.selectedCourseFilter);
+    }
+
+    function getAllBatches() {
+      const pool = getFilteredCards();
+      if (pool.length === 0) return [];
+      const size = Math.max(1, parseInt(appState.batchSize, 10) || 3);
+      const batches = [];
+      for (let i = 0; i < pool.length; i += size) {
+        batches.push(pool.slice(i, i + size));
+      }
+      return batches;
+    }
+
+    function getCurrentBatch() {
+      const batches = getAllBatches();
+      if (batches.length === 0) return [];
+      if (batchSession.batchIndex >= batches.length) {
+        batchSession.batchIndex = Math.max(0, batches.length - 1);
+      }
+      return batches[batchSession.batchIndex];
+    }
+
+    function getCardBatchState(cardId) {
+      if (!batchSession.progressMap[cardId]) {
+        batchSession.progressMap[cardId] = { stage: 1, completed: false };
+      }
+      return batchSession.progressMap[cardId];
+    }
+
+    function getCurrentActiveCard() {
+      const batch = getCurrentBatch();
+      if (batch.length === 0) return null;
+      const found = batch.find(c => c.id === batchSession.activeCardId);
+      return found || batch[0];
+    }
+
+    function onBatchSizeChange(val) {
+      appState.batchSize = parseInt(val, 10) || 3;
+      batchSession.batchIndex = 0;
+      batchSession.singleFocusCardId = null;
+      const setSelect = document.getElementById('settings-default-batch');
+      if (setSelect) setSelect.value = String(appState.batchSize);
+      saveState();
+      selectNextPendingCardInBatch(true);
+      showToast(appState.batchSize >= 9999 ? 'Lot réglé sur tout le cours.' : `Lot réglé sur ${appState.batchSize} notion${appState.batchSize > 1 ? 's' : ''}.`);
+    }
+
+    /* =====================================================================
+       MENU HOVER SUR "RÉVISER"
+    ====================================================================== */
+    function renderReviseCourseMenu() {
+      const panel = document.getElementById('revise-hover-panel');
+      if (!panel) return;
+
+      const totalCards = appState.cards.length;
+      const totalMastered = appState.cards.filter(c => c.mastered).length;
+      const totalPct = totalCards > 0 ? Math.round((totalMastered / totalCards) * 100) : 0;
+      const isAllActive = appState.selectedCourseFilter === 'all' && !batchSession.singleFocusCardId;
+
+      let html = `<div class="hover-menu-label">Filtrer la révision</div>`;
+
+      html += `
+        <button type="button" onclick="selectCourseFromMenu('all')" class="hover-course-item ${isAllActive ? 'active' : ''}" role="menuitem">
+          <span class="hover-course-left">
+            <span class="course-dot" style="background-color: currentColor; opacity: 0.7;"></span>
+            <span class="hover-course-title">Tous les cours</span>
+          </span>
+          <span class="hover-course-meta tabular-nums">${totalCards} · ${totalPct}%</span>
+        </button>`;
+
+      if (appState.courses.length > 0) {
+        html += `<div class="hover-menu-divider"></div>`;
+        html += appState.courses.map(c => {
+          const cCards = appState.cards.filter(card => card.courseId === c.id);
+          const cMastered = cCards.filter(card => card.mastered).length;
+          const pct = cCards.length > 0 ? Math.round((cMastered / cCards.length) * 100) : 0;
+          const isAct = appState.selectedCourseFilter === c.id && !batchSession.singleFocusCardId;
+          return `
+            <button type="button" onclick="selectCourseFromMenu('${c.id}')" class="hover-course-item ${isAct ? 'active' : ''}" role="menuitem">
+              <span class="hover-course-left">
+                <span class="course-dot" style="background-color: ${c.color};"></span>
+                <span class="hover-course-title">${escapeHtml(c.title)}</span>
+              </span>
+              <span class="hover-course-meta tabular-nums">${cCards.length} · ${pct}%</span>
+            </button>`;
+        }).join('');
+      }
+
+      panel.innerHTML = html;
+    }
+
+    function selectCourseFromMenu(courseId) {
+      appState.selectedCourseFilter = courseId;
+      batchSession.batchIndex = 0;
+      batchSession.singleFocusCardId = null;
+      saveState();
+
+      const wrap = document.getElementById('revise-dropdown-wrap');
+      if (wrap) {
+        wrap.classList.remove('menu-open');
+        wrap.classList.add('menu-dismissed');
+      }
+      const btn = document.getElementById('nav-btn-revise');
+      if (btn) {
+        btn.setAttribute('aria-expanded', 'false');
+        btn.blur();
+      }
+
+      if (currentActiveTab !== 'revise') {
+        switchTab('revise');
+      } else {
+        selectNextPendingCardInBatch(true);
+      }
+      renderReviseCourseMenu();
+    }
+
+    function handleReviseTabClick(e) {
+      const wrap = document.getElementById('revise-dropdown-wrap');
+      const isTouch = window.matchMedia('(hover: none)').matches;
+
+      if (currentActiveTab !== 'revise') {
+        switchTab('revise');
+        if (wrap) wrap.classList.remove('menu-open');
+        return;
+      }
+
+      if (isTouch && wrap) {
+        const nextOpen = !wrap.classList.contains('menu-open');
+        wrap.classList.toggle('menu-open', nextOpen);
+        const btn = document.getElementById('nav-btn-revise');
+        if (btn) btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+      }
+    }
+
+    function changeBatchIndex(delta) {
+      const batches = getAllBatches();
+      if (batches.length === 0) return;
+      const nextIdx = batchSession.batchIndex + delta;
+      if (nextIdx < 0 || nextIdx >= batches.length) return;
+      batchSession.batchIndex = nextIdx;
+      selectNextPendingCardInBatch(true);
+    }
+
+    function navigateBatchCard(delta) {
+      const batch = getCurrentBatch();
+      if (batch.length <= 1) return;
+      const activeCard = getCurrentActiveCard();
+      const idx = activeCard ? batch.findIndex(c => c.id === activeCard.id) : 0;
+      const nextIdx = idx + delta;
+      if (nextIdx < 0 || nextIdx >= batch.length) return;
+      focusBatchCard(batch[nextIdx].id);
+    }
+
+    function selectNextPendingCardInBatch(preferFirst = false) {
+      stopSpeech();
+      const batches = getAllBatches();
+      const batch = getCurrentBatch();
+
+      const emptyEl = document.getElementById('revise-empty-state');
+      const trackerEl = document.getElementById('batch-tracker-bar');
+      const completeEl = document.getElementById('batch-complete-card');
+      const cardEl = document.getElementById('flashcard-container');
+
+      if (batch.length === 0) {
+        emptyEl.classList.remove('hidden');
+        trackerEl.classList.add('hidden');
+        completeEl.classList.add('hidden');
+        cardEl.classList.add('hidden');
+        updateHeaderCountersUI();
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      trackerEl.classList.remove('hidden');
+
+      const pendingCards = batch.filter(c => !getCardBatchState(c.id).completed);
+
+      if (pendingCards.length === 0) {
+        cardEl.classList.add('hidden');
+        completeEl.classList.remove('hidden');
+        const isLastBatch = batchSession.batchIndex >= batches.length - 1;
+        document.getElementById('batch-complete-title').textContent = batchSession.singleFocusCardId
+          ? 'Notion validée'
+          : `Lot ${batchSession.batchIndex + 1} terminé`;
+        const nextBtn = document.getElementById('btn-advance-next-batch');
+        nextBtn.textContent = isLastBatch ? 'Recommencer depuis le Lot 1' : `Lot ${batchSession.batchIndex + 2} →`;
+        renderBatchTrackerUI();
+        updateHeaderCountersUI();
+        return;
+      }
+
+      completeEl.classList.add('hidden');
+      cardEl.classList.remove('hidden');
+
+      if (preferFirst || !batchSession.activeCardId) {
+        batchSession.activeCardId = pendingCards[0].id;
+      } else {
+        const currentIdxInBatch = batch.findIndex(c => c.id === batchSession.activeCardId);
+        let chosen = null;
+        for (let offset = 1; offset <= batch.length; offset++) {
+          const candidate = batch[(currentIdxInBatch + offset) % batch.length];
+          if (!getCardBatchState(candidate.id).completed) {
+            chosen = candidate;
+            break;
+          }
+        }
+        batchSession.activeCardId = chosen ? chosen.id : pendingCards[0].id;
+      }
+
+      renderBatchTrackerUI();
+      renderActiveCardStage();
+      updateHeaderCountersUI();
+    }
+
+    function repeatCurrentBatch() {
+      const batch = getCurrentBatch();
+      batch.forEach(c => {
+        batchSession.progressMap[c.id] = { stage: 1, completed: false };
+      });
+      selectNextPendingCardInBatch(true);
+    }
+
+    function advanceToNextBatch() {
+      const batches = getAllBatches();
+      if (batchSession.singleFocusCardId) {
+        batchSession.singleFocusCardId = null;
+        batchSession.batchIndex = 0;
+      } else if (batchSession.batchIndex < batches.length - 1) {
+        batchSession.batchIndex++;
+      } else {
+        batchSession.batchIndex = 0;
+        getFilteredCards().forEach(c => {
+          batchSession.progressMap[c.id] = { stage: 1, completed: false };
+        });
+      }
+      selectNextPendingCardInBatch(true);
+    }
+
+    function renderBatchTrackerUI() {
+      const batches = getAllBatches();
+      const batch = getCurrentBatch();
+      const activeCard = getCurrentActiveCard();
+
+      document.getElementById('batch-index-label').textContent = batchSession.singleFocusCardId
+        ? 'Ciblée'
+        : `Lot ${batchSession.batchIndex + 1} / ${batches.length}`;
+
+      const activeIdxZero = activeCard ? Math.max(0, batch.findIndex(c => c.id === activeCard.id)) : 0;
+      const activeIdx = activeIdxZero + 1;
+      document.getElementById('batch-card-counter').textContent = `${activeIdx} / ${batch.length}`;
+
+      const filterLabel = document.getElementById('batch-active-filter-label');
+      if (filterLabel) {
+        if (batchSession.singleFocusCardId) {
+          filterLabel.textContent = 'Notion ciblée';
+        } else if (appState.selectedCourseFilter === 'all') {
+          filterLabel.textContent = 'Tous les cours';
+        } else {
+          filterLabel.textContent = getCourseById(appState.selectedCourseFilter).title;
+        }
+      }
+
+      document.getElementById('btn-prev-batch').disabled = batchSession.batchIndex <= 0 || !!batchSession.singleFocusCardId;
+      document.getElementById('btn-next-batch').disabled = batchSession.batchIndex >= batches.length - 1 || !!batchSession.singleFocusCardId;
+
+      const pillsContainer = document.getElementById('batch-cards-pills');
+      pillsContainer.innerHTML = batch.map(card => {
+        const st = getCardBatchState(card.id);
+        const isCurrent = activeCard && card.id === activeCard.id;
+        let cls = 'batch-notion-chip';
+        if (st.completed) cls += ' completed';
+        else if (isCurrent) cls += ' current';
+        const statusMark = st.completed ? '✓' : `É.${st.stage}`;
+        return `
+          <button type="button" onclick="focusBatchCard('${card.id}')" class="${cls}">
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(card.notion)}</span>
+            <span style="font-size: 0.68rem; opacity: 0.8; flex-shrink: 0;">${statusMark}</span>
+          </button>`;
+      }).join('');
+
+      renderCardBottomDock(batch, activeIdxZero);
+    }
+
+    function renderCardBottomDock(batch, activeIdxZero) {
+      const dockPrev = document.getElementById('dock-prev-card');
+      const dockNext = document.getElementById('dock-next-card');
+      const dockPills = document.getElementById('dock-numbered-pills');
+      const dockCounter = document.getElementById('dock-card-counter');
+
+      if (!dockPills || !dockCounter) return;
+
+      const total = batch.length;
+      const pad2 = (n) => String(n).padStart(2, '0');
+
+      if (dockPrev) dockPrev.disabled = total <= 1 || activeIdxZero <= 0;
+      if (dockNext) dockNext.disabled = total <= 1 || activeIdxZero >= total - 1;
+      dockCounter.textContent = `${pad2(activeIdxZero + 1)} / ${pad2(total)}`;
+
+      dockPills.innerHTML = batch.map((card, i) => {
+        const st = getCardBatchState(card.id);
+        const isCurrent = i === activeIdxZero;
+        let cls = 'dock-num-pill';
+        if (isCurrent) cls += ' current';
+        if (st.completed) cls += ' completed';
+        const label = st.completed ? '✓' : pad2(i + 1);
+        return `<button type="button" onclick="focusBatchCard('${card.id}')" class="${cls}" title="${escapeHtml(card.notion)}" aria-label="Notion ${i + 1} : ${escapeHtml(card.notion)}">${label}</button>`;
+      }).join('');
+    }
+
+    function focusBatchCard(cardId) {
+      stopSpeech();
+      batchSession.activeCardId = cardId;
+      renderBatchTrackerUI();
+      renderActiveCardStage();
+    }
+
+    function syncStageWatermark(stage) {
+      const watermarkEl = document.getElementById('stage-watermark');
+      if (watermarkEl) {
+        watermarkEl.textContent = String(Math.max(1, Math.min(4, Number(stage) || 1))).padStart(2, '0');
+      }
+    }
+
+    function renderActiveCardStage() {
+      const card = getCurrentActiveCard();
+      if (!card) return;
+      const state = getCardBatchState(card.id);
+      const stage = state.stage;
+      const course = getCourseById(card.courseId);
+
+      document.getElementById('card-course-dot').style.backgroundColor = course.color;
+      document.getElementById('card-course-name').textContent = course.title;
+      document.getElementById('card-focus-badge').classList.toggle('hidden', !batchSession.singleFocusCardId);
+      document.getElementById('card-notion-title').textContent = card.notion;
+
+      const tipEl = document.getElementById('stage-micro-tip');
+      if (tipEl) tipEl.textContent = STAGE_META[stage].tip;
+
+      syncStageWatermark(stage);
+
+      const ttsBtn = document.getElementById('btn-tts-speak');
+      const ttsLocked = document.getElementById('tts-locked-badge');
+      if (stage === 1 || stage === 2) {
+        ttsBtn.classList.remove('hidden');
+        ttsLocked.classList.add('hidden');
+      } else {
+        ttsBtn.classList.add('hidden');
+        ttsLocked.classList.toggle('hidden', stage !== 3);
+      }
+
+      [1, 2, 3, 4].forEach(s => {
+        const pill = document.getElementById(`step-pill-${s}`);
+        if (!pill) return;
+        pill.className = 'mf-step-chip';
+        if (s === stage) pill.classList.add('active');
+        else if (s < stage || state.completed) pill.classList.add('done');
+      });
+
+      document.getElementById('stage-1-view').classList.add('hidden');
+      document.getElementById('stage-cloze-view').classList.add('hidden');
+      document.getElementById('stage-expert-view').classList.add('hidden');
+      document.getElementById('stage-result-view').classList.add('hidden');
+
+      if (stage === 1) {
+        document.getElementById('stage-1-view').classList.remove('hidden');
+        document.getElementById('stage-1-definition').textContent = card.definition;
+        const exEl = document.getElementById('stage-1-example');
+        if (card.example) {
+          exEl.textContent = card.example;
+          exEl.classList.remove('hidden');
+        } else {
+          exEl.classList.add('hidden');
+        }
+        if (appState.autoTts) {
+          speakText(`${card.notion}. ${card.definition}`);
+        }
+      } else if (stage === 2 || stage === 3) {
+        document.getElementById('stage-cloze-view').classList.remove('hidden');
+        batchSession.clozeShowInitials = false;
+        batchSession.tokens = tokenizeDefinition(card.definition);
+        renderClozeSentence(stage === 3);
+        setTimeout(() => {
+          const firstInput = document.querySelector('#cloze-sentence-container input');
+          if (firstInput) firstInput.focus();
+        }, 40);
+      } else if (stage === 4) {
+        document.getElementById('stage-expert-view').classList.remove('hidden');
+        const textarea = document.getElementById('expert-answer-input');
+        textarea.value = '';
+        setTimeout(() => textarea.focus(), 40);
+      }
+    }
+
+    function jumpToStage(targetStage) {
+      const card = getCurrentActiveCard();
+      if (!card) return;
+      stopSpeech();
+      const st = getCardBatchState(card.id);
+      st.stage = targetStage;
+      if (targetStage < 4) st.completed = false;
+      syncStageWatermark(targetStage);
+      renderBatchTrackerUI();
+      renderActiveCardStage();
+    }
+
+    function advanceFromStage1() {
+      const card = getCurrentActiveCard();
+      if (!card) return;
+      stopSpeech();
+      const st = getCardBatchState(card.id);
+      st.stage = 2;
+      syncStageWatermark(2);
+      renderBatchTrackerUI();
+      renderActiveCardStage();
+    }
+
+    const STOP_WORDS = new Set([
+      'les', 'des', 'une', 'aux', 'par', 'pour', 'dans', 'sur', 'avec', 'sous',
+      'vers', 'chez', 'entre', 'dont', 'que', 'qui', 'est', 'sont', 'etre', 'avoir',
+      'ont', 'fait', 'plus', 'moins', 'tres', 'bien', 'tout', 'tous', 'toute', 'elle', 'elles', 'ils'
+    ]);
+
+    function normalizeWord(str) {
+      return str.toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[’']/g, ' ')
+        .replace(/[^a-z0-9]/g, '')
+        .trim();
+    }
+
+    function extractNormalizedWords(text) {
+      return text.toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[’']/g, ' ')
+        .split(/[^a-z0-9]+/)
+        .filter(Boolean);
+    }
+
+    function tokenizeDefinition(text) {
+      return text.trim().split(/\s+/).map((raw, index) => {
+        const clean = normalizeWord(raw);
+        return {
+          index,
+          raw,
+          clean,
+          isKeyword: clean.length >= 3 && !STOP_WORDS.has(clean)
+        };
+      });
+    }
+
+    function renderClozeSentence(randomizeVariation = false) {
+      const container = document.getElementById('cloze-sentence-container');
+      if (!container) return;
+
+      const keywords = batchSession.tokens.filter(t => t.isKeyword).map(t => t.index);
+      const blankSet = new Set();
+
+      if (keywords.length <= 3) {
+        keywords.forEach(idx => blankSet.add(idx));
+      } else if (randomizeVariation) {
+        const shuffled = [...keywords].sort(() => Math.random() - 0.5);
+        const count = Math.max(2, Math.ceil(keywords.length * 0.6));
+        shuffled.slice(0, count).forEach(idx => blankSet.add(idx));
+      } else {
+        keywords.forEach((idx, pos) => {
+          if (pos % 2 === 0) blankSet.add(idx);
+        });
+      }
+
+      container.innerHTML = batchSession.tokens.map(tok => {
+        if (!blankSet.has(tok.index)) {
+          return `<span>${escapeHtml(tok.raw)}</span>`;
+        }
+        const match = tok.raw.match(/^([^a-zA-ZÀ-ÿ0-9]*)([a-zA-ZÀ-ÿ0-9'-]+)([^a-zA-ZÀ-ÿ0-9]*)$/);
+        const pre = match ? match[1] : '';
+        const core = match ? match[2] : tok.raw;
+        const suf = match ? match[3] : '';
+        const width = Math.max(5, Math.min(18, core.length + 2));
+        const placeholder = batchSession.clozeShowInitials ? `${core[0].toUpperCase()}…` : '';
+
+        return `${escapeHtml(pre)}<input type="text" autocomplete="off" autocorrect="off" spellcheck="false" data-token-idx="${tok.index}" data-target="${escapeHtml(core)}" placeholder="${escapeHtml(placeholder)}" style="width: ${width}ch" class="cloze-blank-input" />${escapeHtml(suf)}`;
+      }).join(' ');
+    }
+
+    function toggleClozeInitials() {
+      batchSession.clozeShowInitials = !batchSession.clozeShowInitials;
+      document.querySelectorAll('#cloze-sentence-container input').forEach(inp => {
+        const target = inp.getAttribute('data-target') || '';
+        inp.placeholder = batchSession.clozeShowInitials && target ? `${target[0].toUpperCase()}…` : '';
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+
+      if (e.target && e.target.classList && e.target.classList.contains('cloze-blank-input')) {
+        e.preventDefault();
+        const inputs = Array.from(document.querySelectorAll('#cloze-sentence-container input'));
+        const currentIdx = inputs.indexOf(e.target);
+        if (currentIdx !== -1 && currentIdx < inputs.length - 1) {
+          inputs[currentIdx + 1].focus();
+          inputs[currentIdx + 1].select();
+        } else {
+          submitClozeExercise(false);
+        }
+        return;
+      }
+
+      if (e.target && e.target.id === 'expert-answer-input' && !e.shiftKey) {
+        e.preventDefault();
+        submitExpertExercise(false);
+      }
+    });
+
+    function levenshteinDistance(a, b) {
+      if (a === b) return 0;
+      const alen = a.length, blen = b.length;
+      if (!alen) return blen;
+      if (!blen) return alen;
+      const matrix = Array.from({ length: alen + 1 }, () => new Array(blen + 1).fill(0));
+      for (let i = 0; i <= alen; i++) matrix[i][0] = i;
+      for (let j = 0; j <= blen; j++) matrix[0][j] = j;
+      for (let i = 1; i <= alen; i++) {
+        for (let j = 1; j <= blen; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          matrix[i][j] = Math.min(matrix[i - 1][j] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j - 1] + cost);
+        }
+      }
+      return matrix[alen][blen];
+    }
+
+    function isWordMatched(targetNorm, userWords) {
+      if (!targetNorm) return true;
+      for (const u of userWords) {
+        if (u === targetNorm) return true;
+        const maxDist = targetNorm.length >= 8 ? 2 : targetNorm.length >= 5 ? 1 : 0;
+        if (maxDist > 0 && Math.abs(u.length - targetNorm.length) <= maxDist && levenshteinDistance(targetNorm, u) <= maxDist) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function submitClozeExercise(gaveUp = false) {
+      const card = getCurrentActiveCard();
+      if (!card) return;
+      const inputs = Array.from(document.querySelectorAll('#cloze-sentence-container input'));
+      const inputMap = new Map();
+      let matchedCount = 0;
+
+      inputs.forEach(inp => {
+        const idx = parseInt(inp.getAttribute('data-token-idx'), 10);
+        const targetNorm = normalizeWord(inp.getAttribute('data-target') || '');
+        const userVal = gaveUp ? '' : (inp.value || '').trim();
+        const isCorrect = !gaveUp && userVal && isWordMatched(targetNorm, [normalizeWord(userVal)]);
+        if (isCorrect) matchedCount++;
+        inputMap.set(idx, { userVal, isCorrect });
+      });
+
+      const annotated = batchSession.tokens.map(tok => {
+        if (!inputMap.has(tok.index)) return { ...tok, status: 'neutral' };
+        return { ...tok, status: inputMap.get(tok.index).isCorrect ? 'matched' : 'missed' };
+      });
+
+      const score = inputs.length > 0 ? Math.round((matchedCount / inputs.length) * 100) : 100;
+      const userEcho = gaveUp
+        ? ''
+        : batchSession.tokens.map(tok => inputMap.has(tok.index) ? (inputMap.get(tok.index).userVal || '___') : tok.raw).join(' ');
+
+      displayStageResult(card, score, annotated, userEcho);
+    }
+
+    function submitExpertExercise(gaveUp = false) {
+      const card = getCurrentActiveCard();
+      if (!card) return;
+      const textarea = document.getElementById('expert-answer-input');
+      const rawUserAnswer = gaveUp ? '' : textarea.value.trim();
+
+      if (!gaveUp && !rawUserAnswer) {
+        showToast('Écrivez l’essentiel ou cliquez sur Révéler.');
+        textarea.focus();
+        return;
+      }
+
+      const refTokens = tokenizeDefinition(card.definition);
+      const userWords = extractNormalizedWords(rawUserAnswer);
+      let kwTotal = 0;
+      let kwMatched = 0;
+
+      const annotated = refTokens.map(tok => {
+        if (!tok.isKeyword) return { ...tok, status: 'neutral' };
+        kwTotal++;
+        const matched = userWords.length > 0 && isWordMatched(tok.clean, userWords);
+        if (matched) kwMatched++;
+        return { ...tok, status: matched ? 'matched' : 'missed' };
+      });
+
+      const score = kwTotal === 0 ? 100 : Math.round((kwMatched / kwTotal) * 100);
+      displayStageResult(card, score, annotated, rawUserAnswer);
+    }
+
+    function displayStageResult(card, score, annotatedTokens, userEcho) {
+      stopSpeech();
+      const state = getCardBatchState(card.id);
+      const currentStage = state.stage;
+      const passed = score >= 75;
+
+      syncStageWatermark(currentStage);
+
+      document.getElementById('stage-1-view').classList.add('hidden');
+      document.getElementById('stage-cloze-view').classList.add('hidden');
+      document.getElementById('stage-expert-view').classList.add('hidden');
+      document.getElementById('stage-result-view').classList.remove('hidden');
+
+      const banner = document.getElementById('result-banner');
+      const scorePill = document.getElementById('result-score-pill');
+      const titleEl = document.getElementById('result-title');
+
+      scorePill.textContent = `${score}%`;
+
+      if (passed) {
+        banner.style.backgroundColor = 'var(--success-bg)';
+        banner.style.border = '1px solid var(--success-border)';
+        banner.style.color = 'var(--success-fg)';
+        scorePill.style.backgroundColor = 'var(--success-solid)';
+        scorePill.style.color = 'var(--on-success-solid)';
+        titleEl.textContent = currentStage === 4 ? 'Notion validée' : 'Étape réussie';
+      } else {
+        banner.style.backgroundColor = 'var(--warn-bg)';
+        banner.style.border = '1px solid var(--glass-border-subtle)';
+        banner.style.color = 'var(--warn-fg)';
+        scorePill.style.backgroundColor = 'var(--warn-solid)';
+        scorePill.style.color = 'var(--on-warn-solid)';
+        titleEl.textContent = 'À consolider';
+      }
+
+      document.getElementById('result-annotated-text').innerHTML = annotatedTokens.map(tok => {
+        if (tok.status === 'matched') return `<span class="tok-matched">${escapeHtml(tok.raw)}</span>`;
+        if (tok.status === 'missed') return `<span class="tok-missed">${escapeHtml(tok.raw)}</span>`;
+        return `<span>${escapeHtml(tok.raw)}</span>`;
+      }).join(' ');
+
+      document.getElementById('result-user-echo').textContent = userEcho ? `« ${userEcho} »` : 'Réponse révélée';
+
+      const actionsBar = document.getElementById('result-actions-bar');
+      if (currentStage === 2) {
+        actionsBar.innerHTML = `
+          <button type="button" onclick="retryCurrentStage()" class="mf-btn mf-btn-outlined">Refaire</button>
+          <button type="button" id="btn-result-continue" onclick="confirmStageProgression(3)" class="mf-btn mf-btn-filled">Sans écoute →</button>`;
+      } else if (currentStage === 3) {
+        actionsBar.innerHTML = `
+          <button type="button" onclick="retryCurrentStage()" class="mf-btn mf-btn-tonal">↻ Répéter</button>
+          <button type="button" id="btn-result-continue" onclick="confirmStageProgression(4)" class="mf-btn mf-btn-filled">Mode Expert →</button>`;
+      } else if (currentStage === 4) {
+        actionsBar.innerHTML = `
+          <button type="button" onclick="retryCurrentStage()" class="mf-btn mf-btn-outlined">Refaire</button>
+          <button type="button" id="btn-result-continue" onclick="completeCardInBatch(${passed})" class="mf-btn mf-btn-filled">${passed ? 'Valider →' : 'Continuer →'}</button>`;
+      }
+
+      setTimeout(() => {
+        const nextBtn = document.getElementById('btn-result-continue');
+        if (nextBtn) nextBtn.focus();
+      }, 40);
+    }
+
+    function retryCurrentStage() {
+      renderActiveCardStage();
+    }
+
+    function confirmStageProgression(nextStage) {
+      const card = getCurrentActiveCard();
+      if (!card) return;
+      const st = getCardBatchState(card.id);
+      st.stage = nextStage;
+      syncStageWatermark(nextStage);
+      renderBatchTrackerUI();
+      renderActiveCardStage();
+    }
+
+    function completeCardInBatch(passed) {
+      const card = getCurrentActiveCard();
+      if (!card) return;
+      const st = getCardBatchState(card.id);
+      if (passed) {
+        st.completed = true;
+        card.mastered = true;
+        saveState();
+      } else {
+        st.stage = 3;
+      }
+      selectNextPendingCardInBatch(false);
+    }
+
+    function switchTab(tabName) {
+      stopSpeech();
+      currentActiveTab = tabName;
+
+      ['revise', 'courses', 'settings'].forEach(v => {
+        const viewEl = document.getElementById(`view-${v}`);
+        if (viewEl) viewEl.classList.toggle('hidden', v !== tabName);
+        const navBtn = document.getElementById(`nav-btn-${v}`);
+        if (navBtn) navBtn.classList.toggle('active', v === tabName);
+      });
+
+      const wrap = document.getElementById('revise-dropdown-wrap');
+      if (wrap) wrap.classList.remove('menu-open');
+
+      if (tabName === 'revise') {
+        populateCourseSelects();
+        selectNextPendingCardInBatch(false);
+      } else if (tabName === 'courses') {
+        isCourseDefinitionsOpen = false;
+        renderCoursesView();
+      } else if (tabName === 'settings') {
+        syncSettingsViewUI();
+      }
+    }
+
+    function updateHeaderCountersUI() {
+      const totalAll = appState.cards.length;
+      const masteredAll = appState.cards.filter(c => c.mastered).length;
+      const masteredEl = document.getElementById('nav-mastered-pill');
+      const coursesEl = document.getElementById('nav-courses-count');
+      if (masteredEl) masteredEl.textContent = `${masteredAll}/${totalAll}`;
+      if (coursesEl) coursesEl.textContent = String(appState.courses.length);
+      renderReviseCourseMenu();
+    }
+
+    function syncSettingsViewUI() {
+      populateCourseSelects();
+      const nameInput = document.getElementById('settings-user-name');
+      const batchSelect = document.getElementById('settings-default-batch');
+      const ttsToggle = document.getElementById('toggle-auto-tts');
+      if (nameInput) nameInput.value = appState.userName || '';
+      if (batchSelect) batchSelect.value = String(appState.batchSize || 3);
+      if (ttsToggle) ttsToggle.checked = !!appState.autoTts;
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'mf-snackbar';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, 2400);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-message').textContent = message;
+      document.getElementById('confirm-modal-action-btn').onclick = () => {
+        closeModal('modal-confirm');
+        onConfirm();
+      };
+      openModal('modal-confirm');
+    }
+
+    function onUserNameChange(val) {
+      appState.userName = val;
+      saveState();
+    }
+
+    function toggleAutoTts(checked) {
+      appState.autoTts = checked;
+      saveState();
+    }
+
+    function exportDataJson() {
+      const raw = (appState.userName || '').trim();
+      const slug = raw ? raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_-]+/g, '_') : 'memoflow';
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const filename = `${slug}_v1_22_${dateStr}.json`;
+
+      const payload = {
+        app: 'Memoflow v1.22',
+        version: '1.22',
+        exportedAt: new Date().toISOString(),
+        userName: appState.userName,
+        m3Seed: appState.m3Seed,
+        theme: appState.theme,
+        batchSize: appState.batchSize,
+        courses: appState.courses,
+        cards: appState.cards
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Sauvegarde exportée.');
+    }
+
+    function importDataJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.courses) || !Array.isArray(parsed.cards)) throw new Error();
+          appState.courses = parsed.courses;
+          appState.cards = parsed.cards;
+          if (parsed.userName !== undefined) appState.userName = parsed.userName;
+          if (parsed.batchSize) appState.batchSize = parsed.batchSize;
+          if (parsed.m3Seed) appState.m3Seed = parsed.m3Seed;
+          if (parsed.theme === 'dark' || parsed.theme === 'light') appState.theme = parsed.theme;
+          batchSession.batchIndex = 0;
+          batchSession.progressMap = {};
+          saveState();
+          applyGlowAndTheme(appState.m3Seed, appState.theme === 'dark');
+          syncSettingsViewUI();
+          renderCoursesView();
+          updateHeaderCountersUI();
+          selectNextPendingCardInBatch(true);
+          showToast('Données importées.');
+        } catch (err) {
+          showToast('Fichier JSON invalide.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openResetProgressModal() {
+      openConfirmModal('Réinitialiser la progression ?', 'Toutes les notions repasseront à l’étape 1.', () => {
+        appState.cards.forEach(c => { c.mastered = false; });
+        batchSession.batchIndex = 0;
+        batchSession.progressMap = {};
+        saveState();
+        updateHeaderCountersUI();
+        renderCoursesView();
+        selectNextPendingCardInBatch(true);
+        showToast('Progression réinitialisée.');
+      });
+    }
+
+    function getCourseById(courseId) {
+      return appState.courses.find(c => c.id === courseId) || { id: 'unknown', title: 'Sans cours', color: '#B23B69' };
+    }
+
+    function populateCourseSelects() {
+      const opts = appState.courses.map(c => `<option value="${c.id}">${escapeHtml(c.title)}</option>`).join('');
+      ['add-card-course', 'bulk-import-course', 'edit-card-course'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          const prev = el.value;
+          el.innerHTML = opts;
+          if (prev && appState.courses.some(c => c.id === prev)) el.value = prev;
+        }
+      });
+    }
+
+    function setCourseLayout(layout) {
+      appState.courseLayout = layout;
+      saveState();
+      renderCoursesView();
+    }
+
+    function updateLayoutButtons() {
+      const isList = appState.courseLayout === 'list';
+      const gridBtn = document.getElementById('layout-btn-grid');
+      const listBtn = document.getElementById('layout-btn-list');
+      if (!gridBtn || !listBtn) return;
+      gridBtn.className = !isList ? 'mf-btn mf-btn-filled mf-btn-sm' : 'mf-btn mf-btn-text mf-btn-sm';
+      listBtn.className = isList ? 'mf-btn mf-btn-filled mf-btn-sm' : 'mf-btn mf-btn-text mf-btn-sm';
+    }
+
+    function renderCoursesView() {
+      populateCourseSelects();
+      updateHeaderCountersUI();
+      updateLayoutButtons();
+
+      const grid = document.getElementById('courses-grid');
+      const isList = appState.courseLayout === 'list';
+      grid.className = isList ? 'courses-list-layout' : 'courses-grid-layout';
+
+      document.getElementById('courses-summary-sub').textContent = `${appState.courses.length} cours • ${appState.cards.length} notions`;
+
+      let html = `
+        <div onclick="selectManageCourse('all')" class="course-card-item ${isCourseDefinitionsOpen && appState.selectedManageCourseId === 'all' ? 'selected' : ''}" style="${isList ? 'flex-direction: row; align-items: center;' : ''}">
+          <div>
+            <h3 style="font-size: 1rem; font-weight: 800;">Tous les cours</h3>
+            ${!isList ? `<p style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 4px;">Voir l’ensemble des définitions</p>` : ''}
+          </div>
+          <span class="tabular-nums" style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary);">${appState.cards.length} notions</span>
+        </div>`;
+
+      html += appState.courses.map(c => {
+        const cCards = appState.cards.filter(card => card.courseId === c.id);
+        const masteredCount = cCards.filter(card => card.mastered).length;
+        const pct = cCards.length > 0 ? Math.round((masteredCount / cCards.length) * 100) : 0;
+        const isSel = isCourseDefinitionsOpen && appState.selectedManageCourseId === c.id;
+        const trackStart = Math.max(0, (pct / 100) * 194);
+
+        if (isList) {
+          return `
+            <div onclick="selectManageCourse('${c.id}')" class="course-card-item ${isSel ? 'selected' : ''}" style="flex-direction: row; align-items: center;">
+              <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+                <span class="course-dot" style="background-color: ${c.color};"></span>
+                <span style="font-weight: 800; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(c.title)}</span>
+                <span class="tabular-nums" style="font-size: 0.76rem; font-weight: 700; color: var(--text-secondary);">${pct}% (${masteredCount}/${cCards.length})</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px;" onclick="event.stopPropagation()">
+                <button type="button" onclick="reviseCourseDirectly('${c.id}')" class="mf-btn mf-btn-tonal mf-btn-sm">Réviser</button>
+                <button type="button" onclick="openCourseModal('${c.id}')" class="mf-icon-btn" title="Modifier" aria-label="Modifier">✎</button>
+                <button type="button" onclick="confirmDeleteCourse('${c.id}')" class="mf-icon-btn" title="Supprimer" aria-label="Supprimer">✕</button>
+              </div>
+            </div>`;
+        }
+
+        return `
+          <div onclick="selectManageCourse('${c.id}')" class="course-card-item ${isSel ? 'selected' : ''}">
+            <div>
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span class="course-dot" style="background-color: ${c.color};"></span>
+                <div style="display: flex; align-items: center; gap: 4px;" onclick="event.stopPropagation()">
+                  <button type="button" onclick="openCourseModal('${c.id}')" title="Modifier" aria-label="Modifier" class="mf-icon-btn" style="width: 30px; height: 30px; font-size: 0.75rem;">✎</button>
+                  <button type="button" onclick="confirmDeleteCourse('${c.id}')" title="Supprimer" aria-label="Supprimer" class="mf-icon-btn" style="width: 30px; height: 30px; font-size: 0.75rem;">✕</button>
+                </div>
+              </div>
+              <h3 style="font-size: 1.05rem; font-weight: 800; margin-top: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(c.title)}</h3>
+              ${c.subtitle ? `<p style="font-size: 0.78rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px;">${escapeHtml(c.subtitle)}</p>` : ''}
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 10px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; font-weight: 700;">
+                <span class="tabular-nums" style="color: var(--text-secondary);">${masteredCount}/${cCards.length} validées</span>
+                <span class="tabular-nums" style="color: var(--text-primary);">${pct}%</span>
+              </div>
+              <svg class="mf-wavy-progress" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true">
+                <line x1="${trackStart}" y1="7" x2="200" y2="7" stroke="var(--track-bg)" stroke-width="3.5" stroke-linecap="round" />
+                <path d="${buildWavyPath(pct)}" fill="none" stroke="${c.color}" stroke-width="3.5" stroke-linecap="round" />
+                <circle cx="197" cy="7" r="2.2" fill="${c.color}" />
+              </svg>
+              <div style="display: flex; justify-content: flex-end; margin-top: 2px;">
+                <button type="button" onclick="event.stopPropagation(); reviseCourseDirectly('${c.id}')" class="mf-btn mf-btn-tonal mf-btn-sm">Réviser →</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      grid.innerHTML = html;
+
+      const defSection = document.getElementById('courses-definitions-section');
+      if (defSection) {
+        defSection.classList.toggle('hidden', !isCourseDefinitionsOpen);
+      }
+
+      if (isCourseDefinitionsOpen) {
+        renderManageCardsList();
+      }
+    }
+
+    function selectManageCourse(id) {
+      appState.selectedManageCourseId = id;
+      isCourseDefinitionsOpen = true;
+      const searchInput = document.getElementById('manage-cards-search');
+      if (searchInput) searchInput.value = '';
+      renderCoursesView();
+
+      const defSection = document.getElementById('courses-definitions-section');
+      if (defSection) {
+        defSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function closeCourseDefinitions() {
+      isCourseDefinitionsOpen = false;
+      renderCoursesView();
+    }
+
+    function reviseCourseDirectly(courseId) {
+      appState.selectedCourseFilter = courseId;
+      batchSession.batchIndex = 0;
+      batchSession.singleFocusCardId = null;
+      saveState();
+      switchTab('revise');
+    }
+
+    function reviseSingleCardDirectly(cardId) {
+      batchSession.singleFocusCardId = cardId;
+      batchSession.batchIndex = 0;
+      batchSession.progressMap[cardId] = { stage: 1, completed: false };
+      switchTab('revise');
+    }
+
+    function renderManageCardsList() {
+      const listEl = document.getElementById('manage-cards-list');
+      const query = (document.getElementById('manage-cards-search')?.value || '').toLowerCase().trim();
+      let cards = appState.selectedManageCourseId === 'all'
+        ? appState.cards
+        : appState.cards.filter(c => c.courseId === appState.selectedManageCourseId);
+
+      const courseName = appState.selectedManageCourseId === 'all'
+        ? 'Toutes les matières'
+        : getCourseById(appState.selectedManageCourseId).title;
+      document.getElementById('manage-cards-subtitle').textContent = `${courseName} (${cards.length})`;
+
+      if (query) {
+        cards = cards.filter(c => c.notion.toLowerCase().includes(query) || c.definition.toLowerCase().includes(query));
+      }
+
+      if (cards.length === 0) {
+        listEl.innerHTML = `<div style="padding: 24px 0; text-align: center; font-size: 0.8rem; color: var(--text-secondary);">Aucune notion</div>`;
+        return;
+      }
+
+      listEl.innerHTML = cards.map(card => {
+        const course = getCourseById(card.courseId);
+        return `
+          <div class="manage-list-row">
+            <div style="min-width: 0; flex: 1;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="course-dot" style="background-color: ${course.color};"></span>
+                <span style="font-weight: 800; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(card.notion)}</span>
+                ${card.mastered ? `<span style="font-size: 0.68rem; font-weight: 700; padding: 2px 9px; border-radius: 9999px; background-color: var(--success-bg); border: 1px solid var(--success-border); color: var(--success-fg);">Validée</span>` : ''}
+              </div>
+              <p style="font-size: 0.8rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3px;">${escapeHtml(card.definition)}</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+              <button type="button" onclick="reviseSingleCardDirectly('${card.id}')" class="mf-btn mf-btn-tonal mf-btn-sm">Réviser</button>
+              <button type="button" onclick="openEditCardModal('${card.id}')" title="Modifier" aria-label="Modifier" class="mf-icon-btn" style="width: 32px; height: 32px;">✎</button>
+              <button type="button" onclick="confirmDeleteCard('${card.id}')" title="Supprimer" aria-label="Supprimer" class="mf-icon-btn" style="width: 32px; height: 32px;">✕</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    let selectedModalColor = COURSE_COLORS[0].hex;
+    function openCourseModal(courseId = null) {
+      const titleEl = document.getElementById('modal-course-title');
+      const idInput = document.getElementById('edit-course-id');
+      const nameInput = document.getElementById('course-input-title');
+      const subInput = document.getElementById('course-input-subtitle');
+
+      if (courseId) {
+        const c = getCourseById(courseId);
+        titleEl.textContent = 'Modifier le cours';
+        idInput.value = c.id;
+        nameInput.value = c.title;
+        subInput.value = c.subtitle || '';
+        selectedModalColor = c.color;
+      } else {
+        titleEl.textContent = 'Nouveau cours';
+        idInput.value = '';
+        nameInput.value = '';
+        subInput.value = '';
+        selectedModalColor = COURSE_COLORS[appState.courses.length % COURSE_COLORS.length].hex;
+      }
+      renderColorPicker();
+      openModal('modal-course');
+      setTimeout(() => nameInput.focus(), 40);
+    }
+
+    function renderColorPicker() {
+      document.getElementById('course-color-picker').innerHTML = COURSE_COLORS.map(c => {
+        const isSel = c.hex.toLowerCase() === selectedModalColor.toLowerCase();
+        return `<button type="button" onclick="selectCourseColor('${c.hex}')" class="seed-swatch-btn ${isSel ? 'active' : ''}" style="background-color: ${c.hex}; width: 28px; height: 28px;"></button>`;
+      }).join('');
+    }
+
+    function selectCourseColor(hex) {
+      selectedModalColor = hex;
+      renderColorPicker();
+    }
+
+    function saveCourseForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-course-id').value;
+      const title = document.getElementById('course-input-title').value.trim();
+      const subtitle = document.getElementById('course-input-subtitle').value.trim();
+      if (!title) return;
+
+      if (id) {
+        const c = getCourseById(id);
+        if (c) {
+          c.title = title;
+          c.subtitle = subtitle;
+          c.color = selectedModalColor;
+          showToast('Cours mis à jour.');
+        }
+      } else {
+        const nc = { id: 'c-' + Date.now(), title, subtitle, color: selectedModalColor };
+        appState.courses.push(nc);
+        appState.selectedManageCourseId = nc.id;
+        showToast('Cours créé.');
+      }
+      saveState();
+      closeModal('modal-course');
+      renderCoursesView();
+    }
+
+    function confirmDeleteCourse(id) {
+      if (appState.courses.length <= 1) {
+        showToast('Conservez au moins un cours.');
+        return;
+      }
+      openConfirmModal('Supprimer ce cours ?', 'Les notions de ce cours seront également supprimées.', () => {
+        appState.courses = appState.courses.filter(c => c.id !== id);
+        appState.cards = appState.cards.filter(c => c.courseId !== id);
+        if (appState.selectedCourseFilter === id) appState.selectedCourseFilter = 'all';
+        if (appState.selectedManageCourseId === id) {
+          appState.selectedManageCourseId = 'all';
+          isCourseDefinitionsOpen = false;
+        }
+        saveState();
+        renderCoursesView();
+        showToast('Cours supprimé.');
+      });
+    }
+
+    function handleAddSingleCard(e) {
+      e.preventDefault();
+      const courseId = document.getElementById('add-card-course').value;
+      const notion = document.getElementById('add-card-notion').value.trim();
+      const definition = document.getElementById('add-card-definition').value.trim();
+      const example = document.getElementById('add-card-example').value.trim();
+      if (!courseId || !notion || !definition) return;
+
+      appState.cards.push({
+        id: 'card-' + Date.now(),
+        courseId,
+        notion,
+        definition,
+        example,
+        mastered: false
+      });
+
+      document.getElementById('add-card-notion').value = '';
+      document.getElementById('add-card-definition').value = '';
+      document.getElementById('add-card-example').value = '';
+      saveState();
+      updateHeaderCountersUI();
+      if (currentActiveTab === 'courses') renderCoursesView();
+      showToast('Notion ajoutée.');
+    }
+
+    function handleBulkImport() {
+      const courseId = document.getElementById('bulk-import-course').value;
+      const lines = document.getElementById('bulk-import-textarea').value
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      if (lines.length === 0) {
+        showToast('Collez au moins une ligne Notion : Définition.');
+        return;
+      }
+
+      let addedCount = 0;
+      lines.forEach((line, idx) => {
+        const sep = line.indexOf(':');
+        if (sep > 0 && sep < line.length - 1) {
+          const notion = line.slice(0, sep).trim();
+          const rest = line.slice(sep + 1).trim();
+          const pipe = rest.indexOf('|');
+          const definition = pipe > 0 ? rest.slice(0, pipe).trim() : rest;
+          const example = pipe > 0 ? rest.slice(pipe + 1).trim() : '';
+          if (notion && definition) {
+            appState.cards.push({
+              id: `card-${Date.now()}-${idx}`,
+              courseId,
+              notion,
+              definition,
+              example,
+              mastered: false
+            });
+            addedCount++;
+          }
+        }
+      });
+
+      document.getElementById('bulk-import-textarea').value = '';
+      saveState();
+      updateHeaderCountersUI();
+      if (currentActiveTab === 'courses') renderCoursesView();
+      showToast(`${addedCount} notion${addedCount > 1 ? 's' : ''} importée${addedCount > 1 ? 's' : ''}.`);
+    }
+
+    function openEditCardModal(cardId) {
+      const card = appState.cards.find(c => c.id === cardId);
+      if (!card) return;
+      populateCourseSelects();
+      document.getElementById('edit-card-id').value = card.id;
+      document.getElementById('edit-card-course').value = card.courseId;
+      document.getElementById('edit-card-notion').value = card.notion;
+      document.getElementById('edit-card-definition').value = card.definition;
+      document.getElementById('edit-card-example').value = card.example || '';
+      openModal('modal-edit-card');
+    }
+
+    function saveEditCardForm(e) {
+      e.preventDefault();
+      const card = appState.cards.find(c => c.id === document.getElementById('edit-card-id').value);
+      if (!card) return;
+      card.courseId = document.getElementById('edit-card-course').value;
+      card.notion = document.getElementById('edit-card-notion').value.trim();
+      card.definition = document.getElementById('edit-card-definition').value.trim();
+      card.example = document.getElementById('edit-card-example').value.trim();
+      saveState();
+      closeModal('modal-edit-card');
+      renderCoursesView();
+      showToast('Notion mise à jour.');
+    }
+
+    function confirmDeleteCard(cardId) {
+      openConfirmModal('Supprimer cette notion ?', 'Cette action est définitive.', () => {
+        appState.cards = appState.cards.filter(c => c.id !== cardId);
+        delete batchSession.progressMap[cardId];
+        saveState();
+        renderCoursesView();
+        showToast('Notion supprimée.');
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyGlowAndTheme(appState.m3Seed || '#B23B69', appState.theme === 'dark');
+
+      document.querySelectorAll('.seed-swatch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const seed = btn.getAttribute('data-seed');
+          if (seed) selectSeedColor(seed);
+        });
+      });
+
+      const customColorInput = document.getElementById('m3-custom-color-input');
+      if (customColorInput) {
+        customColorInput.addEventListener('input', (e) => {
+          selectSeedColor(e.target.value);
+        });
+      }
+
+      const dropdownWrap = document.getElementById('revise-dropdown-wrap');
+      if (dropdownWrap) {
+        dropdownWrap.addEventListener('mouseleave', () => {
+          dropdownWrap.classList.remove('menu-dismissed');
+          dropdownWrap.classList.remove('menu-open');
+        });
+      }
+
+      document.addEventListener('click', (e) => {
+        if (dropdownWrap && !dropdownWrap.contains(e.target)) {
+          dropdownWrap.classList.remove('menu-open');
+        }
+      });
+
+      initSpeechVoices();
+      populateCourseSelects();
+      syncSettingsViewUI();
+      updateHeaderCountersUI();
+      selectNextPendingCardInBatch(true);
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,6 @@
+{
+  "name": "Memoflow",
+  "description": "Application minimaliste de mémorisation active en 4 étapes avec synthèse vocale, gestion de lots et cours personnalisés.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
