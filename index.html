@@ -9,7 +9,19 @@
   <meta property="og:description" content="Application minimaliste de mémorisation active en 4 étapes avec synthèse vocale, gestion de lots et cours personnalisés." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F4F8FF'/%3E%3Cstop offset='52%25' stop-color='%23D6E4FA'/%3E%3Cstop offset='100%25' stop-color='%23B9C2EA'/%3E%3C/linearGradient%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23191A22'/%3E%3Cstop offset='100%25' stop-color='%230E0E11'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23bg)'/%3E%3Cpath d='M12 43 L21 20 L29 34 L37 20 L44 35' fill='none' stroke='url(%23g)' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M51 30 C52.5 39 46 47 37.5 47 C43.8 43.8 47.2 37 51 30 Z' fill='url(%23g)' stroke='%23FFFFFF' stroke-opacity='0.75' stroke-width='1.2'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none'%3E%3Cstyle%3Epath%7Bstroke:%23111111%7D@media(prefers-color-scheme:dark)%7Bpath%7Bstroke:%23FFFFFF%7D%7D%3C/style%3E%3Cpath d='M14 72 L37 34 C41.5 27, 49.5 27, 54 34 C56.5 38, 59.5 38, 62 34 C66.5 27, 74.5 27, 79 34 L93 55 C97 61, 93 69, 86 69 C80 69, 77 65, 74 58 C72.5 54.5, 70 54.5, 69 58 L62 82 C59.5 89.5, 51.5 89.5, 48.5 82 L40 66 C38.5 63, 36.5 63, 35 66 L26 82 C21.5 89.5, 13 88, 12 80 C11.5 76.5, 12.5 74, 14 72 Z M101 51 C109 61, 108 76, 96 84 C87 90, 76 89, 70 83 C81 83, 92 77, 97 67 C99.5 62, 100.5 56, 101 51 Z' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- Synchronisation instantanée du thème avant le premier rendu (pour le splash screen) -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('m3-theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Polices Plus Jakarta Sans & DM Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,7 +30,7 @@
 
   <style>
     /* =====================================================================
-       1. TOKENS MEMOFLOW V1.24 (GLASSMORPHISM MONOCHROME + GLOWS)
+       1. TOKENS MEMOFLOW V1.26 (GLASSMORPHISM MONOCHROME + GLOWS)
     ====================================================================== */
     :root {
       --glow-h: 337;
@@ -328,50 +340,19 @@
     .brand-trigger {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
       background: transparent;
       border: none;
-      padding: 4px 6px 4px 2px;
+      padding: 4px 6px;
       border-radius: var(--radius-md);
       cursor: pointer;
       transition: opacity 180ms ease;
     }
 
     .brand-trigger:hover {
-      opacity: 0.82;
+      opacity: 0.78;
     }
 
-    .brand-logo-box {
-      position: relative;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      overflow: hidden;
-      flex-shrink: 0;
-      border: 1px solid var(--glass-border);
-      background: linear-gradient(145deg, rgba(242, 246, 255, 0.92), rgba(215, 224, 248, 0.8));
-      box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.28);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .brand-logo-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      transform: scale(1.32);
-      display: block;
-    }
-
-    .brand-logo-svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* Splash Intro rapide au lancement (~650 ms, 100% GPU-friendly) */
+    /* Splash Screen d'ouverture Outline Ease-Out (~850 ms, GPU pur) */
     .splash-intro {
       position: fixed;
       inset: 0;
@@ -379,49 +360,61 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(14, 14, 17, 0.34);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
       pointer-events: none;
-      animation: splashBackdropFade 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    html[data-theme="light"] .splash-intro {
-      background: rgba(247, 247, 249, 0.42);
-    }
-
-    .splash-logo-frame {
-      width: 88px;
-      height: 88px;
-      border-radius: 24px;
       overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      background: linear-gradient(145deg, rgba(244, 248, 255, 0.94), rgba(216, 226, 250, 0.82));
-      box-shadow: 0 22px 54px -12px rgba(0, 0, 0, 0.38);
+    }
+
+    .splash-backdrop {
+      position: absolute;
+      inset: 0;
+      background-color: var(--bg-canvas);
+      will-change: opacity;
+      animation: xSplashBackdropEaseOut 850ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .splash-logo-burst {
+      position: relative;
+      z-index: 1;
+      width: 120px;
+      height: 120px;
+      background: transparent;
+      color: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: center;
+      transform-origin: center center;
       will-change: transform, opacity;
-      animation: logoLaunchZoom 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: xSplashZoomEaseOut 850ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    @keyframes logoLaunchZoom {
+    [data-theme="light"] .splash-logo-burst {
+      color: #111111;
+    }
+
+    .splash-logo-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    @keyframes xSplashZoomEaseOut {
       0% {
-        transform: scale(0.55);
+        transform: scale(0.85);
         opacity: 0;
       }
-      45% {
-        transform: scale(1.08);
+      30% {
+        transform: scale(1);
         opacity: 1;
       }
       100% {
-        transform: scale(1.35);
+        transform: scale(22);
         opacity: 0;
       }
     }
 
-    @keyframes splashBackdropFade {
-      0%, 55% {
+    @keyframes xSplashBackdropEaseOut {
+      0%, 30% {
         opacity: 1;
       }
       100% {
@@ -1563,20 +1556,15 @@
 </head>
 
 <body>
-  <!-- Intro animée rapide au lancement (~650 ms) -->
+  <!-- Splash Screen d'ouverture Outline Ease-Out (~850 ms, fond 100 % transparent) -->
   <div id="splash-intro" class="splash-intro" aria-hidden="true">
-    <div class="splash-logo-frame">
-      <img src="/assets/aistudio/Gemini_Generated_Image_95jk0t95jk0t95jk_94563129.jpeg" alt="" class="brand-logo-img" onerror="if(!this.dataset.f){this.dataset.f='1';this.src='logo.png';}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden');}" />
-      <svg class="brand-logo-svg hidden" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="splashGlassGrad" x1="8" y1="12" x2="56" y2="52" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
-            <stop offset="50%" stop-color="#DCE8FC" stop-opacity="0.88"/>
-            <stop offset="100%" stop-color="#B8C4EC" stop-opacity="0.92"/>
-          </linearGradient>
-        </defs>
-        <path d="M12 44 L21 19 L29 34 L37 19 L44 35" stroke="url(#splashGlassGrad)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M51 30 C52.5 39 46 47 37.5 47 C43.8 43.8 47.2 37 51 30 Z" fill="url(#splashGlassGrad)" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.2"/>
+    <div class="splash-backdrop"></div>
+    <div class="splash-logo-burst">
+      <svg class="splash-logo-svg" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <!-- "M" arrondi en tracé fin -->
+        <path d="M14 72 L37 34 C41.5 27, 49.5 27, 54 34 C56.5 38, 59.5 38, 62 34 C66.5 27, 74.5 27, 79 34 L93 55 C97 61, 93 69, 86 69 C80 69, 77 65, 74 58 C72.5 54.5, 70 54.5, 69 58 L62 82 C59.5 89.5, 51.5 89.5, 48.5 82 L40 66 C38.5 63, 36.5 63, 35 66 L26 82 C21.5 89.5, 13 88, 12 80 C11.5 76.5, 12.5 74, 14 72 Z" />
+        <!-- Croissant de Lune en tracé fin -->
+        <path d="M101 51 C109 61, 108 76, 96 84 C87 90, 76 89, 70 83 C81 83, 92 77, 97 67 C99.5 62, 100.5 56, 101 51 Z" />
       </svg>
     </div>
   </div>
@@ -1589,23 +1577,9 @@
   <div class="app-shell">
     <!-- BARRE DE NAVIGATION SUPÉRIEURE "STYLE FORTNITE" (SANS FOND) -->
     <header aria-label="Navigation principale" class="top-nav-bar">
-      <!-- Zone 1 : Logo M + Lune Liquid Glass + Titre Memoflow -->
+      <!-- Zone 1 : Titre Memoflow seul (ultra-minimaliste sans icône) -->
       <div class="top-nav-brand-zone">
         <button type="button" onclick="switchTab('revise')" class="brand-trigger">
-          <span class="brand-logo-box" aria-hidden="true">
-            <img src="/assets/aistudio/Gemini_Generated_Image_95jk0t95jk0t95jk_94563129.jpeg" alt="" class="brand-logo-img" onerror="if(!this.dataset.f){this.dataset.f='1';this.src='logo.png';}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden');}" />
-            <svg class="brand-logo-svg hidden" viewBox="0 0 64 64" fill="none">
-              <defs>
-                <linearGradient id="navGlassGrad" x1="8" y1="12" x2="56" y2="52" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
-                  <stop offset="50%" stop-color="#DCE8FC" stop-opacity="0.88"/>
-                  <stop offset="100%" stop-color="#B8C4EC" stop-opacity="0.92"/>
-                </linearGradient>
-              </defs>
-              <path d="M12 44 L21 19 L29 34 L37 19 L44 35" stroke="url(#navGlassGrad)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M51 30 C52.5 39 46 47 37.5 47 C43.8 43.8 47.2 37 51 30 Z" fill="url(#navGlassGrad)" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.2"/>
-            </svg>
-          </span>
           <span class="brand-name">Memoflow</span>
         </button>
       </div>
@@ -1996,7 +1970,7 @@
           </div>
 
           <div style="padding-top: 12px; border-top: 1px solid var(--glass-border-subtle); display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 600; color: var(--text-secondary);">
-            <span>Memoflow v1.24</span>
+            <span>Memoflow v1.26</span>
             <span>made by lunafish</span>
           </div>
         </div>
@@ -2061,8 +2035,8 @@
 
   <!-- SCRIPT -->
   <script>
-    const STORAGE_KEY = 'memoflow_v1_24_state';
-    const LEGACY_KEYS = ['memoflow_v1_23_state', 'memoflow_v1_22_state', 'memoflow_v1_21_state', 'memoflow_v1_2_state', 'memoflow_v1_112_state', 'memoflow_v1_1_state', 'memoflow_v1_state'];
+    const STORAGE_KEY = 'memoflow_v1_26_state';
+    const LEGACY_KEYS = ['memoflow_v1_25_state', 'memoflow_v1_24_state', 'memoflow_v1_23_state', 'memoflow_v1_22_state', 'memoflow_v1_21_state', 'memoflow_v1_2_state', 'memoflow_v1_112_state', 'memoflow_v1_1_state', 'memoflow_v1_state'];
     const M3_SEED_KEY = 'm3-seed';
     const M3_THEME_KEY = 'm3-theme';
 
@@ -2234,7 +2208,7 @@
     });
 
     let appState = {
-      version: '1.24',
+      version: '1.26',
       userName: '',
       theme: 'dark',
       m3Seed: '#B23B69',
@@ -2323,7 +2297,7 @@
             appState = {
               ...appState,
               ...parsed,
-              version: '1.24',
+              version: '1.26',
               theme: (parsed.theme === 'dark' || parsed.theme === 'light') ? parsed.theme : 'dark'
             };
           }
@@ -3217,11 +3191,11 @@
       const raw = (appState.userName || '').trim();
       const slug = raw ? raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_-]+/g, '_') : 'memoflow';
       const dateStr = new Date().toISOString().slice(0, 10);
-      const filename = `${slug}_v1_24_${dateStr}.json`;
+      const filename = `${slug}_v1_26_${dateStr}.json`;
 
       const payload = {
-        app: 'Memoflow v1.24',
-        version: '1.24',
+        app: 'Memoflow v1.26',
+        version: '1.26',
         exportedAt: new Date().toISOString(),
         userName: appState.userName,
         m3Seed: appState.m3Seed,
@@ -3719,13 +3693,14 @@
       if (!splash) return;
       const cleanup = () => {
         splash.style.display = 'none';
+        splash.style.pointerEvents = 'none';
         if (splash.parentNode) splash.parentNode.removeChild(splash);
       };
-      const frame = splash.querySelector('.splash-logo-frame');
-      if (frame) {
-        frame.addEventListener('animationend', cleanup, { once: true });
+      const burst = splash.querySelector('.splash-logo-burst');
+      if (burst) {
+        burst.addEventListener('animationend', cleanup, { once: true });
       }
-      setTimeout(cleanup, 700);
+      setTimeout(cleanup, 880);
     })();
   </script>
 </body>
