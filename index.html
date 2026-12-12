@@ -30,7 +30,7 @@
 
   <style>
     /* =====================================================================
-       1. TOKENS MEMOFLOW V1.26 (GLASSMORPHISM MONOCHROME + GLOWS)
+       1. TOKENS MEMOFLOW V1.27 (GLASSMORPHISM MONOCHROME + GLOWS FLUIDES)
     ====================================================================== */
     :root {
       --glow-h: 337;
@@ -108,10 +108,10 @@
       --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
 
-      /* Glows statiques */
-      --glow-1: radial-gradient(circle at center, hsla(var(--glow-h), 78%, 54%, 0.28) 0%, hsla(var(--glow-h), 78%, 54%, 0.09) 42%, transparent 72%);
-      --glow-2: radial-gradient(circle at center, hsla(var(--glow-h2), 75%, 52%, 0.20) 0%, hsla(var(--glow-h2), 75%, 52%, 0.06) 45%, transparent 72%);
-      --glow-3: radial-gradient(ellipse at center, hsla(var(--glow-h3), 72%, 56%, 0.15) 0%, transparent 68%);
+      /* Glows fluides sans bordure (closest-side = zéro coupure sur mobile) */
+      --glow-1: radial-gradient(circle closest-side at center, hsla(var(--glow-h), 80%, 56%, 0.30) 0%, hsla(var(--glow-h), 78%, 54%, 0.11) 46%, hsla(var(--glow-h), 78%, 54%, 0.02) 76%, transparent 100%);
+      --glow-2: radial-gradient(circle closest-side at center, hsla(var(--glow-h2), 76%, 54%, 0.24) 0%, hsla(var(--glow-h2), 75%, 52%, 0.08) 48%, hsla(var(--glow-h2), 75%, 52%, 0.015) 78%, transparent 100%);
+      --glow-3: radial-gradient(circle closest-side at center, hsla(var(--glow-h3), 74%, 58%, 0.18) 0%, hsla(var(--glow-h3), 72%, 56%, 0.05) 52%, transparent 100%);
     }
 
     [data-theme="light"] {
@@ -174,9 +174,9 @@
       --warn-solid: #D97706;
       --on-warn-solid: #FFFFFF;
 
-      --glow-1: radial-gradient(circle at center, hsla(var(--glow-h), 82%, 70%, 0.36) 0%, hsla(var(--glow-h), 82%, 70%, 0.11) 44%, transparent 74%);
-      --glow-2: radial-gradient(circle at center, hsla(var(--glow-h2), 78%, 72%, 0.28) 0%, hsla(var(--glow-h2), 78%, 72%, 0.08) 46%, transparent 74%);
-      --glow-3: radial-gradient(ellipse at center, hsla(var(--glow-h3), 74%, 74%, 0.22) 0%, transparent 70%);
+      --glow-1: radial-gradient(circle closest-side at center, hsla(var(--glow-h), 84%, 70%, 0.36) 0%, hsla(var(--glow-h), 82%, 70%, 0.13) 48%, hsla(var(--glow-h), 82%, 70%, 0.02) 78%, transparent 100%);
+      --glow-2: radial-gradient(circle closest-side at center, hsla(var(--glow-h2), 80%, 72%, 0.28) 0%, hsla(var(--glow-h2), 78%, 72%, 0.09) 50%, hsla(var(--glow-h2), 78%, 72%, 0.015) 78%, transparent 100%);
+      --glow-3: radial-gradient(circle closest-side at center, hsla(var(--glow-h3), 76%, 74%, 0.22) 0%, hsla(var(--glow-h3), 74%, 74%, 0.06) 52%, transparent 100%);
     }
 
     /* =====================================================================
@@ -230,39 +230,95 @@
     }
 
     /* =====================================================================
-       3. GLOWS STATIQUES GPU-FRIENDLY (ZÉRO ANIMATION CONTINUE)
+       3. FOND AMBIANT PLEIN ÉCRAN & GLOW ANIMÉ FLUIDE (60 FPS GPU PUR)
     ====================================================================== */
-    .ambient-glow-top {
+    .ambient-backdrop {
       position: fixed;
-      top: -220px;
-      left: -120px;
-      width: min(860px, 95vw);
-      height: 680px;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      aspect-ratio: 1 / 1;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+    }
+
+    .ambient-orb-1 {
+      top: -28vmax;
+      left: -24vmax;
+      width: clamp(520px, 82vmax, 1080px);
       background: var(--glow-1);
-      pointer-events: none;
-      z-index: 0;
+      animation: xOrbDriftOne 20s ease-in-out infinite alternate;
     }
 
-    .ambient-glow-bottom {
-      position: fixed;
-      bottom: -240px;
-      right: -120px;
-      width: min(820px, 95vw);
-      height: 660px;
+    .ambient-orb-2 {
+      bottom: -30vmax;
+      right: -24vmax;
+      width: clamp(500px, 78vmax, 1020px);
       background: var(--glow-2);
-      pointer-events: none;
-      z-index: 0;
+      animation: xOrbDriftTwo 24s ease-in-out infinite alternate;
     }
 
-    .ambient-glow-center {
-      position: fixed;
-      top: -120px;
-      right: 12%;
-      width: min(680px, 80vw);
-      height: 460px;
+    .ambient-orb-3 {
+      top: 12%;
+      left: 18%;
+      width: clamp(440px, 68vmax, 900px);
       background: var(--glow-3);
-      pointer-events: none;
-      z-index: 0;
+      animation: xOrbDriftThree 28s ease-in-out infinite alternate;
+    }
+
+    @keyframes xOrbDriftOne {
+      0% {
+        transform: translate3d(0%, 0%, 0) scale(1);
+        opacity: 0.92;
+      }
+      50% {
+        transform: translate3d(14%, 10%, 0) scale(1.08);
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(6%, 18%, 0) scale(0.96);
+        opacity: 0.88;
+      }
+    }
+
+    @keyframes xOrbDriftTwo {
+      0% {
+        transform: translate3d(0%, 0%, 0) scale(1);
+        opacity: 0.88;
+      }
+      50% {
+        transform: translate3d(-14%, -11%, 0) scale(1.09);
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(-6%, -18%, 0) scale(0.95);
+        opacity: 0.9;
+      }
+    }
+
+    @keyframes xOrbDriftThree {
+      0% {
+        transform: translate3d(-6%, -4%, 0) scale(0.96);
+        opacity: 0.82;
+      }
+      50% {
+        transform: translate3d(10%, 8%, 0) scale(1.1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(-10%, 12%, 0) scale(1);
+        opacity: 0.86;
+      }
     }
 
     .app-shell {
@@ -1569,10 +1625,12 @@
     </div>
   </div>
 
-  <!-- Halos lumineux statiques GPU-friendly -->
-  <div class="ambient-glow-top" aria-hidden="true"></div>
-  <div class="ambient-glow-bottom" aria-hidden="true"></div>
-  <div class="ambient-glow-center" aria-hidden="true"></div>
+  <!-- Arrière-plan plein écran sans coupure & halos animés fluides (60 FPS GPU) -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb ambient-orb-1"></div>
+    <div class="ambient-orb ambient-orb-2"></div>
+    <div class="ambient-orb ambient-orb-3"></div>
+  </div>
 
   <div class="app-shell">
     <!-- BARRE DE NAVIGATION SUPÉRIEURE "STYLE FORTNITE" (SANS FOND) -->
@@ -1970,7 +2028,7 @@
           </div>
 
           <div style="padding-top: 12px; border-top: 1px solid var(--glass-border-subtle); display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 600; color: var(--text-secondary);">
-            <span>Memoflow v1.26</span>
+            <span>Memoflow v1.27</span>
             <span>made by lunafish</span>
           </div>
         </div>
@@ -2035,8 +2093,8 @@
 
   <!-- SCRIPT -->
   <script>
-    const STORAGE_KEY = 'memoflow_v1_26_state';
-    const LEGACY_KEYS = ['memoflow_v1_25_state', 'memoflow_v1_24_state', 'memoflow_v1_23_state', 'memoflow_v1_22_state', 'memoflow_v1_21_state', 'memoflow_v1_2_state', 'memoflow_v1_112_state', 'memoflow_v1_1_state', 'memoflow_v1_state'];
+    const STORAGE_KEY = 'memoflow_v1_27_state';
+    const LEGACY_KEYS = ['memoflow_v1_26_state', 'memoflow_v1_25_state', 'memoflow_v1_24_state', 'memoflow_v1_23_state', 'memoflow_v1_22_state', 'memoflow_v1_21_state', 'memoflow_v1_2_state', 'memoflow_v1_112_state', 'memoflow_v1_1_state', 'memoflow_v1_state'];
     const M3_SEED_KEY = 'm3-seed';
     const M3_THEME_KEY = 'm3-theme';
 
@@ -2208,7 +2266,7 @@
     });
 
     let appState = {
-      version: '1.26',
+      version: '1.27',
       userName: '',
       theme: 'dark',
       m3Seed: '#B23B69',
@@ -2297,7 +2355,7 @@
             appState = {
               ...appState,
               ...parsed,
-              version: '1.26',
+              version: '1.27',
               theme: (parsed.theme === 'dark' || parsed.theme === 'light') ? parsed.theme : 'dark'
             };
           }
@@ -3191,11 +3249,11 @@
       const raw = (appState.userName || '').trim();
       const slug = raw ? raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_-]+/g, '_') : 'memoflow';
       const dateStr = new Date().toISOString().slice(0, 10);
-      const filename = `${slug}_v1_26_${dateStr}.json`;
+      const filename = `${slug}_v1_27_${dateStr}.json`;
 
       const payload = {
-        app: 'Memoflow v1.26',
-        version: '1.26',
+        app: 'Memoflow v1.27',
+        version: '1.27',
         exportedAt: new Date().toISOString(),
         userName: appState.userName,
         m3Seed: appState.m3Seed,
