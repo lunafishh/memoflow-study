@@ -9,7 +9,7 @@
   <meta property="og:description" content="Application minimaliste de mémorisation active en 4 étapes avec synthèse vocale, gestion de lots et cours personnalisés." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%230E0E11'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F4F8FF'/%3E%3Cstop offset='52%25' stop-color='%23D6E4FA'/%3E%3Cstop offset='100%25' stop-color='%23B9C2EA'/%3E%3C/linearGradient%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23191A22'/%3E%3Cstop offset='100%25' stop-color='%230E0E11'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23bg)'/%3E%3Cpath d='M12 43 L21 20 L29 34 L37 20 L44 35' fill='none' stroke='url(%23g)' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M51 30 C52.5 39 46 47 37.5 47 C43.8 43.8 47.2 37 51 30 Z' fill='url(%23g)' stroke='%23FFFFFF' stroke-opacity='0.75' stroke-width='1.2'/%3E%3C/svg%3E" />
 
   <!-- Polices Plus Jakarta Sans & DM Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,7 +18,7 @@
 
   <style>
     /* =====================================================================
-       1. TOKENS MEMOFLOW V1.23 (GLASSMORPHISM MONOCHROME + GLOWS)
+       1. TOKENS MEMOFLOW V1.24 (GLASSMORPHISM MONOCHROME + GLOWS)
     ====================================================================== */
     :root {
       --glow-h: 337;
@@ -328,16 +328,111 @@
     .brand-trigger {
       display: inline-flex;
       align-items: center;
+      gap: 10px;
       background: transparent;
       border: none;
-      padding: 4px 6px;
+      padding: 4px 6px 4px 2px;
       border-radius: var(--radius-md);
       cursor: pointer;
       transition: opacity 180ms ease;
     }
 
     .brand-trigger:hover {
-      opacity: 0.78;
+      opacity: 0.82;
+    }
+
+    .brand-logo-box {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--glass-border);
+      background: linear-gradient(145deg, rgba(242, 246, 255, 0.92), rgba(215, 224, 248, 0.8));
+      box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transform: scale(1.32);
+      display: block;
+    }
+
+    .brand-logo-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Splash Intro rapide au lancement (~650 ms, 100% GPU-friendly) */
+    .splash-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(14, 14, 17, 0.34);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      pointer-events: none;
+      animation: splashBackdropFade 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    html[data-theme="light"] .splash-intro {
+      background: rgba(247, 247, 249, 0.42);
+    }
+
+    .splash-logo-frame {
+      width: 88px;
+      height: 88px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: linear-gradient(145deg, rgba(244, 248, 255, 0.94), rgba(216, 226, 250, 0.82));
+      box-shadow: 0 22px 54px -12px rgba(0, 0, 0, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform, opacity;
+      animation: logoLaunchZoom 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes logoLaunchZoom {
+      0% {
+        transform: scale(0.55);
+        opacity: 0;
+      }
+      45% {
+        transform: scale(1.08);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1.35);
+        opacity: 0;
+      }
+    }
+
+    @keyframes splashBackdropFade {
+      0%, 55% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .splash-intro {
+        display: none !important;
+      }
     }
 
     .brand-name {
@@ -1128,10 +1223,9 @@
       border-top: 1px solid var(--glass-border-subtle);
       background-color: var(--glass-well);
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px 12px;
+      gap: 12px;
     }
 
     @media (min-width: 640px) {
@@ -1140,99 +1234,136 @@
       }
     }
 
-    .dock-pills-group {
+    .dock-progress-center {
+      flex: 1;
+      min-width: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .dock-num-pill {
-      min-width: 34px;
-      height: 30px;
-      padding: 0 9px;
-      border-radius: var(--radius-full);
-      border: 1px solid var(--glass-border-subtle);
-      background-color: transparent;
-      color: var(--text-secondary);
-      font-family: var(--font-display);
-      font-size: 0.74rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
-    }
-
-    .dock-num-pill:hover:not(.current) {
-      background-color: var(--glass-well-hover);
-      color: var(--text-primary);
-    }
-
-    .dock-num-pill.current {
-      background-color: var(--pill-active-bg);
-      color: var(--pill-active-fg);
-      border-color: var(--pill-active-border);
-      box-shadow: var(--pill-active-shadow);
-    }
-
-    .dock-num-pill.completed:not(.current) {
-      background-color: var(--success-bg);
-      color: var(--success-fg);
-      border-color: var(--success-border);
-    }
-
-    .dock-right-cluster {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
+      gap: 12px;
     }
 
     .dock-counter {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--text-secondary);
       letter-spacing: 0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    .batch-pills-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .batch-notion-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 13px;
+    .dock-progress-track {
+      flex: 1;
+      max-width: 220px;
+      min-width: 64px;
+      height: 5px;
       border-radius: var(--radius-full);
-      font-size: 0.76rem;
+      background-color: var(--glass-border-subtle);
+      overflow: hidden;
+    }
+
+    .dock-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-full);
+      background-color: var(--primary-bg);
+      transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Liste verticale scrollable des notions du lot */
+    .batch-notions-list {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+      margin-top: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--glass-border) transparent;
+    }
+
+    .batch-notions-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .batch-notions-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .batch-notions-list::-webkit-scrollbar-thumb {
+      background-color: var(--glass-border);
+      border-radius: 9999px;
+    }
+
+    .batch-notion-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.84rem;
       font-weight: 700;
+      text-align: left;
       border: 1px solid var(--glass-border-subtle);
       background-color: var(--glass-well);
       color: var(--text-secondary);
       cursor: pointer;
-      max-width: 220px;
-      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
+      transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease, background-color 180ms ease;
     }
 
-    .batch-notion-chip.current {
+    .batch-notion-row:hover:not(.current) {
+      background-color: var(--glass-well-hover);
+      color: var(--text-primary);
+    }
+
+    .batch-notion-row.current {
       background-color: var(--pill-active-bg);
       color: var(--pill-active-fg);
       border-color: var(--pill-active-border);
       box-shadow: var(--pill-active-shadow);
     }
 
-    .batch-notion-chip.completed {
+    .batch-notion-row.completed:not(.current) {
       background-color: var(--success-bg);
       color: var(--success-fg);
       border-color: var(--success-border);
+    }
+
+    .batch-notion-row-title {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.35;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .batch-notion-row-badge {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      background-color: rgba(128, 128, 140, 0.16);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .batch-notion-row.current .batch-notion-row-badge {
+      background-color: rgba(0, 0, 0, 0.12);
+      color: var(--pill-active-fg);
+    }
+
+    html[data-theme="light"] .batch-notion-row.current .batch-notion-row-badge {
+      background-color: rgba(17, 17, 17, 0.08);
+      color: var(--pill-active-fg);
+    }
+
+    .batch-notion-row.completed:not(.current) .batch-notion-row-badge {
+      background-color: rgba(52, 211, 153, 0.16);
+      color: var(--success-fg);
     }
 
     .tok-matched {
@@ -1432,6 +1563,24 @@
 </head>
 
 <body>
+  <!-- Intro animée rapide au lancement (~650 ms) -->
+  <div id="splash-intro" class="splash-intro" aria-hidden="true">
+    <div class="splash-logo-frame">
+      <img src="/assets/aistudio/Gemini_Generated_Image_95jk0t95jk0t95jk_94563129.jpeg" alt="" class="brand-logo-img" onerror="if(!this.dataset.f){this.dataset.f='1';this.src='logo.png';}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden');}" />
+      <svg class="brand-logo-svg hidden" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="splashGlassGrad" x1="8" y1="12" x2="56" y2="52" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+            <stop offset="50%" stop-color="#DCE8FC" stop-opacity="0.88"/>
+            <stop offset="100%" stop-color="#B8C4EC" stop-opacity="0.92"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 44 L21 19 L29 34 L37 19 L44 35" stroke="url(#splashGlassGrad)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M51 30 C52.5 39 46 47 37.5 47 C43.8 43.8 47.2 37 51 30 Z" fill="url(#splashGlassGrad)" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.2"/>
+      </svg>
+    </div>
+  </div>
+
   <!-- Halos lumineux statiques GPU-friendly -->
   <div class="ambient-glow-top" aria-hidden="true"></div>
   <div class="ambient-glow-bottom" aria-hidden="true"></div>
@@ -1440,9 +1589,23 @@
   <div class="app-shell">
     <!-- BARRE DE NAVIGATION SUPÉRIEURE "STYLE FORTNITE" (SANS FOND) -->
     <header aria-label="Navigation principale" class="top-nav-bar">
-      <!-- Zone 1 : Titre Memoflow seul -->
+      <!-- Zone 1 : Logo M + Lune Liquid Glass + Titre Memoflow -->
       <div class="top-nav-brand-zone">
         <button type="button" onclick="switchTab('revise')" class="brand-trigger">
+          <span class="brand-logo-box" aria-hidden="true">
+            <img src="/assets/aistudio/Gemini_Generated_Image_95jk0t95jk0t95jk_94563129.jpeg" alt="" class="brand-logo-img" onerror="if(!this.dataset.f){this.dataset.f='1';this.src='logo.png';}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden');}" />
+            <svg class="brand-logo-svg hidden" viewBox="0 0 64 64" fill="none">
+              <defs>
+                <linearGradient id="navGlassGrad" x1="8" y1="12" x2="56" y2="52" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+                  <stop offset="50%" stop-color="#DCE8FC" stop-opacity="0.88"/>
+                  <stop offset="100%" stop-color="#B8C4EC" stop-opacity="0.92"/>
+                </linearGradient>
+              </defs>
+              <path d="M12 44 L21 19 L29 34 L37 19 L44 35" stroke="url(#navGlassGrad)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M51 30 C52.5 39 46 47 37.5 47 C43.8 43.8 47.2 37 51 30 Z" fill="url(#navGlassGrad)" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="1.2"/>
+            </svg>
+          </span>
           <span class="brand-name">Memoflow</span>
         </button>
       </div>
@@ -1487,28 +1650,6 @@
 
       <!-- VUE 1 : RÉVISER -->
       <section id="view-revise" style="display: flex; flex-direction: column; gap: 14px;">
-        <div id="batch-tracker-bar" class="glass-card glass-blur-primary" style="padding: 12px 18px;">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
-              <span id="batch-index-label" style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-primary);">Lot 1 / 1</span>
-              <span style="color: var(--text-muted);">•</span>
-              <span id="batch-card-counter" class="tabular-nums" style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary);">1 / 3</span>
-              <span style="color: var(--text-muted);">•</span>
-              <span id="batch-active-filter-label" style="font-size: 0.78rem; font-weight: 600; color: var(--text-secondary);">Tous les cours</span>
-            </div>
-
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <button type="button" id="btn-prev-batch" onclick="changeBatchIndex(-1)" title="Lot précédent" aria-label="Lot précédent" class="mf-icon-btn">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
-              </button>
-              <button type="button" id="btn-next-batch" onclick="changeBatchIndex(1)" title="Lot suivant" aria-label="Lot suivant" class="mf-icon-btn">
-                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
-              </button>
-            </div>
-          </div>
-
-          <div id="batch-cards-pills" class="batch-pills-row"></div>
-        </div>
 
         <div id="revise-empty-state" class="glass-card hidden" style="text-align: center; padding: 48px 24px;">
           <h3 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 14px;">Aucune notion dans cette sélection</h3>
@@ -1659,16 +1800,42 @@
 
           <!-- DOCK MINIMALISTE EN BAS DE LA CARTE -->
           <div id="card-bottom-dock" class="card-bottom-dock" aria-label="Navigation dans le lot">
-            <button type="button" id="dock-prev-card" onclick="navigateBatchCard(-1)" title="Notion précédente" aria-label="Notion précédente" class="mf-icon-btn" style="width: 32px; height: 32px; border-radius: 9999px;">←</button>
+            <button type="button" id="dock-prev-card" onclick="navigateBatchCard(-1)" title="Notion précédente" aria-label="Notion précédente" class="mf-icon-btn" style="width: 34px; height: 34px; border-radius: 9999px; flex-shrink: 0;">←</button>
 
-            <div id="dock-numbered-pills" class="dock-pills-group"></div>
-
-            <div class="dock-right-cluster">
-              <span id="dock-card-counter" class="dock-counter tabular-nums">01 / 03</span>
-              <button type="button" id="dock-next-card" onclick="navigateBatchCard(1)" title="Notion suivante" aria-label="Notion suivante" class="mf-icon-btn" style="width: 32px; height: 32px; border-radius: 9999px;">→</button>
+            <div class="dock-progress-center">
+              <span id="dock-card-counter" class="dock-counter tabular-nums">1 / 3</span>
+              <div class="dock-progress-track" aria-hidden="true">
+                <div id="dock-progress-fill" class="dock-progress-fill" style="width: 33%;"></div>
+              </div>
             </div>
+
+            <button type="button" id="dock-next-card" onclick="navigateBatchCard(1)" title="Notion suivante" aria-label="Notion suivante" class="mf-icon-btn" style="width: 34px; height: 34px; border-radius: 9999px; flex-shrink: 0;">→</button>
           </div>
         </article>
+
+        <!-- LISTE DU LOT ET DES NOTIONS EN BAS DE LA VUE RÉVISER -->
+        <div id="batch-tracker-bar" class="glass-card glass-blur-primary" style="padding: 14px 18px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <span id="batch-index-label" style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-primary);">Lot 1 / 1</span>
+              <span style="color: var(--text-muted);">•</span>
+              <span id="batch-card-counter" class="tabular-nums" style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary);">1 / 3</span>
+              <span style="color: var(--text-muted);">•</span>
+              <span id="batch-active-filter-label" style="font-size: 0.78rem; font-weight: 600; color: var(--text-secondary);">Tous les cours</span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <button type="button" id="btn-prev-batch" onclick="changeBatchIndex(-1)" title="Lot précédent" aria-label="Lot précédent" class="mf-icon-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+              </button>
+              <button type="button" id="btn-next-batch" onclick="changeBatchIndex(1)" title="Lot suivant" aria-label="Lot suivant" class="mf-icon-btn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="batch-cards-pills" class="batch-notions-list"></div>
+        </div>
       </section>
 
       <!-- VUE 2 : MES COURS (ÉPURÉE + DÉFINITIONS AU CLIC) -->
@@ -1829,7 +1996,7 @@
           </div>
 
           <div style="padding-top: 12px; border-top: 1px solid var(--glass-border-subtle); display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 600; color: var(--text-secondary);">
-            <span>Memoflow v1.23</span>
+            <span>Memoflow v1.24</span>
             <span>made by lunafish</span>
           </div>
         </div>
@@ -1894,8 +2061,8 @@
 
   <!-- SCRIPT -->
   <script>
-    const STORAGE_KEY = 'memoflow_v1_23_state';
-    const LEGACY_KEYS = ['memoflow_v1_22_state', 'memoflow_v1_21_state', 'memoflow_v1_2_state', 'memoflow_v1_112_state', 'memoflow_v1_1_state', 'memoflow_v1_state'];
+    const STORAGE_KEY = 'memoflow_v1_24_state';
+    const LEGACY_KEYS = ['memoflow_v1_23_state', 'memoflow_v1_22_state', 'memoflow_v1_21_state', 'memoflow_v1_2_state', 'memoflow_v1_112_state', 'memoflow_v1_1_state', 'memoflow_v1_state'];
     const M3_SEED_KEY = 'm3-seed';
     const M3_THEME_KEY = 'm3-theme';
 
@@ -2067,7 +2234,7 @@
     });
 
     let appState = {
-      version: '1.23',
+      version: '1.24',
       userName: '',
       theme: 'dark',
       m3Seed: '#B23B69',
@@ -2156,7 +2323,7 @@
             appState = {
               ...appState,
               ...parsed,
-              version: '1.23',
+              version: '1.24',
               theme: (parsed.theme === 'dark' || parsed.theme === 'light') ? parsed.theme : 'dark'
             };
           }
@@ -2521,16 +2688,36 @@
       pillsContainer.innerHTML = batch.map(card => {
         const st = getCardBatchState(card.id);
         const isCurrent = activeCard && card.id === activeCard.id;
-        let cls = 'batch-notion-chip';
-        if (st.completed) cls += ' completed';
-        else if (isCurrent) cls += ' current';
-        const statusMark = st.completed ? '✓' : `É.${st.stage}`;
+        let cls = 'batch-notion-row';
+        if (isCurrent) cls += ' current';
+        else if (st.completed) cls += ' completed';
+        const statusMark = st.completed ? '✓ Validée' : `É.${st.stage}`;
+        const activeAttr = isCurrent ? ' data-active-notion="true"' : '';
         return `
-          <button type="button" onclick="focusBatchCard('${card.id}')" class="${cls}">
-            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(card.notion)}</span>
-            <span style="font-size: 0.68rem; opacity: 0.8; flex-shrink: 0;">${statusMark}</span>
+          <button type="button" onclick="focusBatchCard('${card.id}')" class="${cls}"${activeAttr}>
+            <span class="batch-notion-row-title">${escapeHtml(card.notion)}</span>
+            <span class="batch-notion-row-badge">${statusMark}</span>
           </button>`;
       }).join('');
+
+      const activeRow = pillsContainer.querySelector('[data-active-notion="true"]');
+      if (activeRow) {
+        const rect = pillsContainer.getBoundingClientRect();
+        const inViewport = rect.top >= 0 && rect.bottom <= window.innerHeight;
+        if (inViewport) {
+          activeRow.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        } else {
+          const rowTop = activeRow.offsetTop;
+          const rowBottom = rowTop + activeRow.offsetHeight;
+          const viewTop = pillsContainer.scrollTop;
+          const viewBottom = viewTop + pillsContainer.clientHeight;
+          if (rowTop < viewTop) {
+            pillsContainer.scrollTo({ top: Math.max(0, rowTop - 4), behavior: 'smooth' });
+          } else if (rowBottom > viewBottom) {
+            pillsContainer.scrollTo({ top: rowBottom - pillsContainer.clientHeight + 4, behavior: 'smooth' });
+          }
+        }
+      }
 
       renderCardBottomDock(batch, activeIdxZero);
     }
@@ -2538,27 +2725,22 @@
     function renderCardBottomDock(batch, activeIdxZero) {
       const dockPrev = document.getElementById('dock-prev-card');
       const dockNext = document.getElementById('dock-next-card');
-      const dockPills = document.getElementById('dock-numbered-pills');
       const dockCounter = document.getElementById('dock-card-counter');
+      const dockFill = document.getElementById('dock-progress-fill');
 
-      if (!dockPills || !dockCounter) return;
+      if (!dockCounter) return;
 
       const total = batch.length;
-      const pad2 = (n) => String(n).padStart(2, '0');
+      const currentPos = total > 0 ? activeIdxZero + 1 : 0;
 
       if (dockPrev) dockPrev.disabled = total <= 1 || activeIdxZero <= 0;
       if (dockNext) dockNext.disabled = total <= 1 || activeIdxZero >= total - 1;
-      dockCounter.textContent = `${pad2(activeIdxZero + 1)} / ${pad2(total)}`;
+      dockCounter.textContent = `${currentPos} / ${total}`;
 
-      dockPills.innerHTML = batch.map((card, i) => {
-        const st = getCardBatchState(card.id);
-        const isCurrent = i === activeIdxZero;
-        let cls = 'dock-num-pill';
-        if (isCurrent) cls += ' current';
-        if (st.completed) cls += ' completed';
-        const label = st.completed ? '✓' : pad2(i + 1);
-        return `<button type="button" onclick="focusBatchCard('${card.id}')" class="${cls}" title="${escapeHtml(card.notion)}" aria-label="Notion ${i + 1} : ${escapeHtml(card.notion)}">${label}</button>`;
-      }).join('');
+      if (dockFill) {
+        const pct = total > 0 ? Math.round((currentPos / total) * 100) : 0;
+        dockFill.style.width = `${pct}%`;
+      }
     }
 
     function focusBatchCard(cardId) {
@@ -3035,11 +3217,11 @@
       const raw = (appState.userName || '').trim();
       const slug = raw ? raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_-]+/g, '_') : 'memoflow';
       const dateStr = new Date().toISOString().slice(0, 10);
-      const filename = `${slug}_v1_23_${dateStr}.json`;
+      const filename = `${slug}_v1_24_${dateStr}.json`;
 
       const payload = {
-        app: 'Memoflow v1.23',
-        version: '1.23',
+        app: 'Memoflow v1.24',
+        version: '1.24',
         exportedAt: new Date().toISOString(),
         userName: appState.userName,
         m3Seed: appState.m3Seed,
@@ -3531,6 +3713,20 @@
       updateHeaderCountersUI();
       selectNextPendingCardInBatch(true);
     });
+
+    (function initSplashIntro() {
+      const splash = document.getElementById('splash-intro');
+      if (!splash) return;
+      const cleanup = () => {
+        splash.style.display = 'none';
+        if (splash.parentNode) splash.parentNode.removeChild(splash);
+      };
+      const frame = splash.querySelector('.splash-logo-frame');
+      if (frame) {
+        frame.addEventListener('animationend', cleanup, { once: true });
+      }
+      setTimeout(cleanup, 700);
+    })();
   </script>
 </body>
 </html>
